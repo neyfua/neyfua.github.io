@@ -65,7 +65,7 @@ async function page(path, title, description, body, script) {
   <main id="main">${body}</main>
   <footer>
     <div id="presence" hidden></div>
-    <div class="links"><a href="${discord}">Discord ↗</a><a href="${github}">GitHub ↗</a><a href="${spotify}">Spotify ↗</a></div>
+    <div class="links"><a href="${discord}">Discord ↗</a><a href="${github}">GitHub ↗</a><a href="${spotify}">Spotify ↗</a><a href="https://x.com/neyfua">X ↗</a></div>
   </footer>
 </body>
 </html>\n`);
