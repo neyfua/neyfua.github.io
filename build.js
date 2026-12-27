@@ -35,6 +35,9 @@ if (endpoint) {
   assert.equal(endpoint, url.origin + '/now', 'Use the public /now URL only');
 }
 
+// GitHub Pages lets browsers cache files; a content hash makes updates show immediately.
+const asset = async name => `/${name}?v=${Bun.hash(await Bun.file(`docs/${name}`).bytes()).toString(36)}`;
+
 async function page(path, title, description, body, script) {
   const nav = [['work', 'Work'], ['blog', 'Notes'], ['about', 'About']].map(([dir, label]) => {
     const href = `/${dir}/`;
@@ -48,10 +51,10 @@ async function page(path, title, description, body, script) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${Bun.escapeHTML(description)}">
   <title>${Bun.escapeHTML(title)} — neyfua</title>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="icon" href="/icon.png" type="image/png">
-  ${script ? `<script defer src="/${script}.js"></script>` : ''}
-  ${endpoint ? `<script defer src="/presence.js" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
+  <link rel="stylesheet" href="${await asset('style.css')}">
+  <link rel="icon" href="${await asset('icon.png')}" type="image/png">
+  ${script ? `<script defer src="${await asset(`${script}.js`)}"></script>` : ''}
+  ${endpoint ? `<script defer src="${await asset('presence.js')}" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

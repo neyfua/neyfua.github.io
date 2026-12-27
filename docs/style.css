@@ -186,7 +186,6 @@ nav [aria-current], .action, .slow, [aria-pressed=true] strong { color: var(--ac
 .strip strong { display: block; font-size: 1.25rem; font-weight: 500; color: var(--ink); margin: .3rem 0; }
 .about { margin-top: clamp(2.5rem, 7vw, 7rem); }
 .about p a { display: inline; color: var(--accent); text-decoration: underline; text-underline-offset: .25rem; }
-.about p a:hover { color: var(--iris); }
 /* Crops the black bars baked into the photo. */
 .about img { aspect-ratio: 720 / 715; object-fit: cover; object-position: 50% 25%; border-radius: 24px; }
 .notes a {
