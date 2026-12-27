@@ -45,6 +45,14 @@ if (endpoint) {
 // GitHub Pages lets browsers cache files; a content hash makes updates show immediately.
 const asset = async name => `/${name}?v=${Bun.hash(await Bun.file(`docs/${name}`).bytes()).toString(36)}`;
 
+const counter = `<span class="views" role="img" hidden>
+  <svg aria-hidden="true" viewBox="0 0 24 24">
+    <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span></span>
+</span>`;
+
 async function page(path, title, description, body, script) {
   const nav = [['work', 'Work'], ['blog', 'Blogs'], ['about', 'About']].map(([dir, label]) => {
     const href = `/${dir}/`;
@@ -69,13 +77,7 @@ async function page(path, title, description, body, script) {
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <a class="wordmark" href="/" aria-label="neyfua home">neyfua<span>.</span></a>
-    <span class="views" role="img" hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
-        <circle cx="12" cy="12" r="3"/>
-      </svg>
-      <span></span>
-    </span>
+    ${counter}
     <nav aria-label="Main">${nav.join(' ')}</nav>
   </header>
   <main id="main">${body}</main>
@@ -107,7 +109,7 @@ for (const note of notes) {
     <article class="essay">
       <a class="back" href="/blog/">← Blogs</a>
       <h1>${Bun.escapeHTML(note.title)}</h1>
-      <p class="meta">${stamp(note)} · ${note.minutes} min read</p>
+      <p class="meta">${stamp(note)} · ${note.minutes} min read ${counter}</p>
       <p class="lead">${Bun.escapeHTML(note.description)}</p>
       ${Bun.markdown.html(note.body)}
     </article>`);
@@ -146,7 +148,7 @@ await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
   </div>`, 'archive');
 
 const list = `<div class="notes">${notes.map(note =>
-  `<a href="${note.url}">${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span>${note.minutes} min →</span></a>`).join('')}</div>`;
+  `<a href="${note.url}">${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span class="reading">${counter}${note.minutes} min →</span></a>`).join('')}</div>`;
 await page('/blog/', 'Blogs', 'Blogs by neyfua.', `
   <div class="blog-heading">
     <h1>Blogs<span>.</span></h1>

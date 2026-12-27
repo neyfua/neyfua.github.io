@@ -18,6 +18,8 @@ Use Bun 1.5 or newer. No dependency install is needed for the site. Open http://
 
 The header shows an estimated visitor count from [Hits Counter](https://hitscounter.dev/). On the first public visit, the site saves a `portfolio-visited` flag in local storage and requests one increment. Return visits and `/write/` read the total without incrementing it. Local previews are excluded. Other browsers, devices and cleared site data count separately. The service sees the site root and visitor IP, not a visitor identifier, cookies or a referrer. The counter is public and can be inflated. A blocked first request can leave a visit uncounted.
 
+Each blog post has its own visitor count keyed by its public URL. Only opening the article counts a visit. The homepage and Blogs list read the totals without incrementing them.
+
 ## Write a post
 
 Open https://neyfua.github.io/write/ directly the first time on each trusted browser. A successful unlock saves only a `portfolio-editor` flag so the pencil appears beside **Blogs** on future visits. Clear the flag to hide it. Anyone can open the page or reveal the shortcut; only GitHub write access allows publishing.
