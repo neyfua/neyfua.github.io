@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 const works = [
   {
-    id: 'lotus', title: 'Lotus', type: 'Spell effect', duration: '00:28',
+    id: 'lotus', title: 'Lotus', duration: '00:28',
     description: 'Golden orbs converge in a flash of light. A pink lotus rises from the ground and scatters its petals.',
     note: 'from-orbit-to-bloom', date: '2026-12-27',
     frames: [
@@ -13,7 +13,7 @@ const works = [
     ],
   },
   {
-    id: 'ice-wings', title: 'Ice Wings', type: 'Transformation', duration: '00:39',
+    id: 'ice-wings', title: 'Ice Wings', duration: '00:39',
     description: 'A spiral of ice feathers unfolds into wings. Loose shards hang in the air as the wings spread.',
     note: 'the-space-between-feathers', date: '2026-12-27',
     frames: [
@@ -102,7 +102,7 @@ for (const work of works) {
     <a class="back" href="/work/">← All work</a>
     <div class="study">
       ${clip(work)}
-      <div><p class="label">${work.type}</p><h1>${work.title}</h1>
+      <div><p class="label">VFX</p><h1>${work.title}</h1>
         <p>${work.description}</p>
         <button class="slow" hidden>Replay at half speed</button>
         <a class="action" href="${noteURL}">Read the note →</a>
@@ -120,7 +120,7 @@ await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
     <article>
       ${clip(work)}
       <a href="/work/${work.id}/"><h2>${work.title}</h2><span>Breakdown →</span></a>
-      <p>${work.type} · Roblox · ${work.duration}</p>
+      <p>VFX · Roblox · ${work.duration}</p>
     </article>`).join('')}
   </div>`, 'archive');
 
@@ -146,4 +146,4 @@ const homepage = (await Bun.file('home.html').text())
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
     </article>`).join(''))
   .replace('{{notes}}', `<section class="section"><h2>Latest notes</h2>${list}</section>`);
-await page('/', 'VFX Artist', 'Real-time Roblox VFX by neyfua. Watch Ice Wings and Lotus and inspect individual frames.', homepage, 'gallery');
+await page('/', 'Home', 'Real-time Roblox VFX by neyfua. Watch Ice Wings and Lotus and inspect individual frames.', homepage, 'gallery');
