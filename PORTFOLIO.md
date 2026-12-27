@@ -1,6 +1,6 @@
 # neyfua.github.io — Portfolio design plan
 
-Status: the homepage, archive, frame studies, Notes and About are static pages generated into `docs/`. Spotify is opt-in. See [README.md](README.md) for the build, owner authorization and deployment steps.
+Status: the homepage, archive, frame studies, Blogs and About are static pages generated into `docs/`. Spotify is opt-in. See [README.md](README.md) for the build, owner authorization and deployment steps.
 
 ## Creative direction: After Hours
 
@@ -27,10 +27,10 @@ Avoid gradient headlines, glowing glass panels, floating navigation pills, unifo
 
 ## Pages and interactions
 
-- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Notes, About. A short artist introduction leads straight into a large featured video on the left and title, context, platform and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with latest notes and the shared Spotify footer.
+- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Blogs, About. A short artist introduction leads straight into a large featured video on the left and title, context, platform and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with latest blogs and the shared Spotify footer.
 - **`/work/` — Archive.** Two or three columns on desktop, one on mobile. Vary scale to emphasize standout work. Use still posters with explicit playback controls. Optional muted hover previews only on hover-capable devices. Play one preview at a time, stop offscreen and respect reduced motion. Reserve media dimensions and avoid fetching every video on page load.
 - **`/work/<slug>/` — Project.** Show the finished effect first. For the strongest pieces, add a frame study with selectable key frames, half-speed replay and short notes explaining choices. For example: anticipation, impact, expansion and dissipation. Use real frame numbers and stages appropriate to each effect.
-- **`/blog/` — Notes.** The owner’s own posts, newest first: dates, titles and reading times, separated by fine rules. Do not write posts for the owner. The homepage section is hidden while there are none.
+- **`/blog/` — Blogs.** The owner’s own posts, newest first: dates, titles and reading times, separated by fine rules. Do not write posts for the owner. The homepage section is hidden while there are none.
 - **`/blog/<slug>/` — Article.** Use 17–18px body text and roughly 65 characters per line. No sidebar or newsletter popup.
 - **`/write/` — Editor.** Unlinked, owner only. Publishes through the GitHub API with the owner’s token, which must never be stored in the page or repository.
 - **`/about/` — About.** Short bio, tools, contact and social links. No separate contact or Spotify page.

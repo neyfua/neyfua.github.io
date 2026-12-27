@@ -90,7 +90,7 @@ post.onsubmit = event => {
       tree.push({ path: `docs${path}`, mode: '100644', type: 'blob', sha });
     }
     const { sha: treeSha } = await github('/git/trees', { base_tree: commit.tree.sha, tree });
-    const { sha } = await github('/git/commits', { message: `Add note: ${title}`, tree: treeSha, parents: [parent] });
+    const { sha } = await github('/git/commits', { message: `Add blog: ${title}`, tree: treeSha, parents: [parent] });
     await github('/git/refs/heads/main', { sha }, 'PATCH');
 
     post.reset();

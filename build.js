@@ -46,7 +46,7 @@ if (endpoint) {
 const asset = async name => `/${name}?v=${Bun.hash(await Bun.file(`docs/${name}`).bytes()).toString(36)}`;
 
 async function page(path, title, description, body, script) {
-  const nav = [['work', 'Work'], ['blog', 'Notes'], ['about', 'About']].map(([dir, label]) => {
+  const nav = [['work', 'Work'], ['blog', 'Blogs'], ['about', 'About']].map(([dir, label]) => {
     const href = `/${dir}/`;
     const current = path === href ? 'page' : 'location';
     return `<a href="${href}"${path.startsWith(href) ? ` aria-current="${current}"` : ''}>${label}</a>`;
@@ -97,7 +97,7 @@ const stamp = ({ date }) => {
 for (const note of notes) {
   await page(note.url, note.title, note.description, `
     <article class="essay">
-      <a class="back" href="/blog/">← Notes</a>
+      <a class="back" href="/blog/">← Blogs</a>
       <h1>${Bun.escapeHTML(note.title)}</h1>
       <p class="meta">${stamp(note)} · ${note.minutes} min read</p>
       <p class="lead">${Bun.escapeHTML(note.description)}</p>
@@ -139,10 +139,10 @@ await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
 
 const list = `<div class="notes">${notes.map(note =>
   `<a href="${note.url}">${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span>${note.minutes} min →</span></a>`).join('')}</div>`;
-await page('/blog/', 'Notes', 'Notes by neyfua.', `
-  <h1>Notes<span>.</span></h1>${notes.length ? list : '<p>Nothing here yet.</p>'}`);
+await page('/blog/', 'Blogs', 'Blogs by neyfua.', `
+  <h1>Blogs<span>.</span></h1>${notes.length ? list : '<p>Nothing here yet.</p>'}`);
 // Public shell only: GitHub rejects every publish without the owner's token.
-await page('/write/', 'Write', 'Write a note.', `
+await page('/write/', 'Write', 'Write a blog.', `
   <h1>Write<span>.</span></h1>
   <form class="compose">
     <input type="text" name="username" value="neyfua" autocomplete="username" hidden>
@@ -177,5 +177,5 @@ const homepage = (await Bun.file('home.html').text())
       <dl><dt>Platform</dt><dd>Roblox</dd>${work.inspiration ? `<dt>Inspired by</dt><dd><a href="${work.inspiration.url}">${work.inspiration.title}</a></dd>` : ''}</dl>
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
     </article>`).join(''))
-  .replace('{{notes}}', () => notes.length ? `<section class="section"><h2>Latest notes</h2>${list}</section>` : '');
+  .replace('{{notes}}', () => notes.length ? `<section class="section"><h2>Latest blogs</h2>${list}</section>` : '');
 await page('/', 'Home', 'Real-time Roblox VFX by neyfua. Watch Ice Wings and Lotus and inspect individual frames.', homepage, 'gallery');
