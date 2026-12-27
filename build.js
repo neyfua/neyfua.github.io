@@ -211,6 +211,7 @@ await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', 
     <div><h3>I’m neyfua<span>.</span></h3>
       <p>I make slop VFX in Roblox. Check out <a href="/work/">my work</a>. Outside of that, I love contributing to open source projects, and I’m also a Daniel Caesar listener.</p>
       <p>I use <a href="https://www.opensuse.org/">openSUSE</a> as my main Linux distribution, <a href="https://github.com/rustudio-org/rustudio/">rustudio</a> for Roblox development and <a href="https://claude.ai/">Claude</a> for making VFX.</p>
+      <p>Love my work? Support me on <a href="https://ko-fi.com/neyfua">Ko-fi</a>.</p>
       <a class="action" href="${discord}">Contact on Discord ↗</a>
     </div>
     <img src="/media/neyfua-pfp.jpg" width="720" height="735" alt="">
