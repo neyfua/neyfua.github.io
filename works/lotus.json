@@ -1,13 +1,15 @@
 {
   "title": "Lotus",
-  "description": "Golden orbs converge in a flash of light. A pink lotus rises from the ground and scatters its petals.",
+  "description": "Lotus — Roblox VFX (made with Opus 5.6)",
   "platform": "Roblox",
+  "extension": "webm",
+  "cover": "webp",
+  "duration": "00:28",
+  "created": 1,
+  "breakdown": "",
   "inspiration": {
     "title": "Roblox VFX: Lotus",
     "url": "https://youtu.be/0aWTYOV8VtA?si=Oi8fq2CJdMdvxJjA"
   },
-  "extension": "webm",
-  "cover": "webp",
-  "duration": "00:28",
-  "created": 1
+  "updated": 1798390446139
 }
