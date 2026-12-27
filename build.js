@@ -5,7 +5,6 @@ const works = [
     id: 'lotus', title: 'Lotus', duration: '00:28',
     inspiration: { title: 'Roblox VFX: Lotus', url: 'https://youtu.be/0aWTYOV8VtA?si=Oi8fq2CJdMdvxJjA' },
     description: 'Golden orbs converge in a flash of light. A pink lotus rises from the ground and scatters its petals.',
-    note: 'from-orbit-to-bloom', date: '2026-12-27',
     frames: [
       [248, 'Orbit', 'Golden trails connect the moving orbs. Their paths overlap at the center.'],
       [368, 'Outline', 'A violet outline briefly sketches the flower before the solid petals appear.'],
@@ -16,7 +15,6 @@ const works = [
   {
     id: 'ice-wings', title: 'Ice Wings', duration: '00:39',
     description: 'A spiral of ice feathers unfolds into wings. Loose shards hang in the air as the wings spread.',
-    note: 'the-space-between-feathers', date: '2026-12-27',
     frames: [
       [138, 'Lift', 'A thin ring crosses the ground. Dark blue tips lift on the right before the figure leaves the floor.'],
       [198, 'Orbit', 'The feathers trace a circle around the figure, leaving a clear space in the middle.'],
@@ -59,6 +57,7 @@ async function page(path, title, description, body, script) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${Bun.escapeHTML(description)}">
+  ${path === '/write/' ? '<meta name="robots" content="noindex">' : ''}
   <title>${Bun.escapeHTML(title)} — neyfua</title>
   <link rel="stylesheet" href="${await asset('style.css')}">
   <link rel="icon" href="${await asset('icon.png')}" type="image/png">
@@ -85,40 +84,41 @@ function clip(work, hidden = false) {
 }
 
 const notes = [];
-for (const work of works) {
-  const markdown = await Bun.file(`notes/${work.note}.md`).text();
-  const [heading, ...lines] = markdown.trim().split('\n');
-  assert(heading.startsWith('# '));
-  const title = Bun.escapeHTML(heading.slice(2));
-  const minutes = Math.ceil(markdown.replace(/<[^>]+>/g, '').trim().split(/\s+/).length / 210);
-  const date = new Date(work.date).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
-  const stamp = `<time datetime="${work.date}">${date}</time>`;
-  const noteURL = `/blog/${work.note}/`;
-  const workURL = `/work/${work.id}/`;
-  notes.push(`<a href="${noteURL}">${stamp}<strong>${title}</strong><span>${minutes} min →</span></a>`);
-  await page(noteURL, heading.slice(2), lines.find(line => line.trim()), `
+for await (const file of new Bun.Glob('notes/*.md').scan()) {
+  const [, meta, body] = (await Bun.file(file).text()).match(/^---\n(.*?)\n---\n(.*)$/s) ?? assert.fail(`${file} has no front matter`);
+  const { title, description, date } = Bun.YAML.parse(meta);
+  notes.push({ title, description, date, body, url: `/blog/${file.slice(6, -3)}/`, minutes: Math.ceil(body.split(/\s+/).length / 210) });
+}
+notes.sort((a, b) => b.date.localeCompare(a.date));
+const stamp = ({ date }) => {
+  const day = date.slice(0, 10);
+  return `<time datetime="${day}">${new Date(day).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })}</time>`;
+};
+for (const note of notes) {
+  await page(note.url, note.title, note.description, `
     <article class="essay">
       <a class="back" href="/blog/">← Notes</a>
-      <h1>${title}</h1>
-      <p class="meta">${stamp} · ${minutes} min read</p>
-      ${Bun.markdown.html(lines.join('\n')).replace('<!-- clip -->', clip(work))}
-      <a class="action" href="${workURL}">Explore ${work.title} frame by frame →</a>
+      <h1>${Bun.escapeHTML(note.title)}</h1>
+      <p class="meta">${stamp(note)} · ${note.minutes} min read</p>
+      <p class="lead">${Bun.escapeHTML(note.description)}</p>
+      ${Bun.markdown.html(note.body)}
     </article>`);
+}
 
+for (const work of works) {
   const frames = work.frames.map(([number, label, text]) => `
     <button data-frame="${number}" aria-pressed="false">
       <img src="/media/frames/${work.id}-${number}.webp" width="640" height="400" alt="">
       <span>Frame ${String(number).padStart(3, '0')}</span>
       <strong>${label}</strong>${text}
     </button>`);
-  await page(workURL, work.title, work.description, `
+  await page(`/work/${work.id}/`, work.title, work.description, `
     <a class="back" href="/work/">← All work</a>
     <div class="study">
       ${clip(work)}
       <div><p class="label">VFX</p><h1>${work.title}</h1>
         <p>${work.description}</p>
         <button class="slow" hidden>Replay at half speed</button>
-        <a class="action" href="${noteURL}">Read the note →</a>
       </div>
     </div>
     <section class="section"><h2>Frame study</h2>
@@ -137,9 +137,28 @@ await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
     </article>`).join('')}
   </div>`, 'archive');
 
-const list = `<div class="notes">${notes.join('')}</div>`;
-await page('/blog/', 'Notes', 'Short studies of shape, color and timing in Roblox VFX.', `
-  <h1>Notes<span>.</span></h1>${list}`);
+const list = `<div class="notes">${notes.map(note =>
+  `<a href="${note.url}">${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span>${note.minutes} min →</span></a>`).join('')}</div>`;
+await page('/blog/', 'Notes', 'Notes by neyfua.', `
+  <h1>Notes<span>.</span></h1>${notes.length ? list : '<p>Nothing here yet.</p>'}`);
+// Public shell only: GitHub rejects every publish without the owner's token.
+await page('/write/', 'Write', 'Write a note.', `
+  <h1>Write<span>.</span></h1>
+  <form class="compose">
+    <input type="text" name="username" value="neyfua" autocomplete="username" hidden>
+    <label>GitHub token <input type="password" name="token" autocomplete="current-password" required></label>
+    <button class="slow">Unlock</button>
+    <p>Owner only. <a href="https://github.com/settings/personal-access-tokens/new?name=neyfua.github.io%20notes&contents=write">Create a token</a> limited to the neyfua.github.io repository.</p>
+  </form>
+  <form class="compose" hidden>
+    <label>Title <input type="text" name="title" required></label>
+    <label>Description <input type="text" name="description" required></label>
+    <label>Pictures <input type="file" name="pictures" accept="image/*" multiple></label>
+    <label>Post <textarea name="body" rows="18" aria-describedby="format" required></textarea></label>
+    <p id="format">Markdown works: ## Heading, **bold**, [link](https://…). Pictures go in at the cursor; add a description between the [ ] if you want one.</p>
+    <button class="slow">Publish</button>
+  </form>
+  <p id="status" role="status"></p>`, 'write');
 await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', `
   <section class="about">
     <div><p class="label">About</p><h1>I’m neyfua<span>.</span></h1>
@@ -158,5 +177,5 @@ const homepage = (await Bun.file('home.html').text())
       <dl><dt>Platform</dt><dd>Roblox</dd>${work.inspiration ? `<dt>Inspired by</dt><dd><a href="${work.inspiration.url}">${work.inspiration.title}</a></dd>` : ''}</dl>
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
     </article>`).join(''))
-  .replace('{{notes}}', `<section class="section"><h2>Latest notes</h2>${list}</section>`);
+  .replace('{{notes}}', () => notes.length ? `<section class="section"><h2>Latest notes</h2>${list}</section>` : '');
 await page('/', 'Home', 'Real-time Roblox VFX by neyfua. Watch Ice Wings and Lotus and inspect individual frames.', homepage, 'gallery');

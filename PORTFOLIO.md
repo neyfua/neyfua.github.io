@@ -29,9 +29,10 @@ Avoid gradient headlines, glowing glass panels, floating navigation pills, unifo
 
 - **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Notes, About. A short artist introduction leads straight into a large featured video on the left and title, context, platform and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with latest notes and the shared Spotify footer.
 - **`/work/` — Archive.** Two or three columns on desktop, one on mobile. Vary scale to emphasize standout work. Use still posters with explicit playback controls. Optional muted hover previews only on hover-capable devices. Play one preview at a time, stop offscreen and respect reduced motion. Reserve media dimensions and avoid fetching every video on page load.
-- **`/work/<slug>/` — Project.** Show the finished effect first. For the strongest pieces, add a frame study with selectable key frames, half-speed replay and short notes explaining choices. For example: anticipation, impact, expansion and dissipation. Use real frame numbers and stages appropriate to each effect. Link related articles.
-- **`/blog/` — Notes.** A chronological list of dates, titles and reading times, separated by fine rules. Keep the visible label “Notes” and the URL `/blog/`.
-- **`/blog/<slug>/` — Article.** Artist’s notebook: experiments, process and lessons. Use 17–18px body text, roughly 65 characters per line, wider clips and comparison images, and links back to projects. No sidebar or newsletter popup.
+- **`/work/<slug>/` — Project.** Show the finished effect first. For the strongest pieces, add a frame study with selectable key frames, half-speed replay and short notes explaining choices. For example: anticipation, impact, expansion and dissipation. Use real frame numbers and stages appropriate to each effect.
+- **`/blog/` — Notes.** The owner’s own posts, newest first: dates, titles and reading times, separated by fine rules. Do not write posts for the owner. The homepage section is hidden while there are none.
+- **`/blog/<slug>/` — Article.** Use 17–18px body text and roughly 65 characters per line. No sidebar or newsletter popup.
+- **`/write/` — Editor.** Unlinked, owner only. Publishes through the GitHub API with the owner’s token, which must never be stored in the page or repository.
 - **`/about/` — About.** Short bio, tools, contact and social links. No separate contact or Spotify page.
 
 ## Spotify presence
@@ -51,9 +52,9 @@ Before activating, confirm owner eligibility, willingness to share live listenin
 
 ## Release checks
 
-1. Keep the real clips, their 60 fps frame numbers and the notes in sync. Review both projects on desktop and mobile.
-2. Build with Bun’s Markdown renderer. Keep the generated HTML in `docs/` alongside the native video, JavaScript and CSS.
-3. Test the links between each breakdown and its note, play and pause, preview behavior and half-speed replay.
+1. Keep the real clips and their 60 fps frame numbers in sync. Review both projects on desktop and mobile.
+2. Build with Bun’s Markdown renderer. The Pages workflow generates the HTML; do not commit it.
+3. Test play and pause, preview behavior, half-speed replay and publishing from `/write/`.
 4. When enabling Spotify, test playing, paused, idle and unavailable.
 5. Check 375, 768, 1024 and 1440px layouts, keyboard navigation, visible focus, 44px touch targets, text contrast, captions where applicable, reduced motion, video loading and direct page links. Verify deployment at `https://neyfua.github.io/` with `/` as the base.
 

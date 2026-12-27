@@ -6,7 +6,7 @@ This is a [GitHub Pages user site](https://docs.github.com/en/pages/getting-star
 
 ## Build and preview
 
-Edit `home.html`, the work data and shared templates in `build.js`, or articles in `notes/`. Keep browser scripts, styles, fonts and selected media in `docs/`. The generated `index.html` files are published as-is; do not edit them by hand. Raw recordings in `vfx/` are local only.
+Edit `home.html`, or the work data and shared templates in `build.js`. Posts are Markdown files in `notes/`. Keep browser scripts, styles, fonts and selected media in `docs/`. The `index.html` files are generated and ignored by Git. Raw recordings in `vfx/` are local only.
 
 ```sh
 bun build.js
@@ -16,11 +16,21 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 Use Bun 1.5 or newer. No dependency install is needed for the site. Open http://127.0.0.1:8000/ rather than a `file:` URL because links start at the site root. See [PORTFOLIO.md](PORTFOLIO.md) for the visual direction and release checks.
 
+## Write a post
+
+Open https://neyfua.github.io/write/. The page is unlinked but its address is public; only a GitHub token that can write to this repository can publish.
+
+1. First time only: follow **Create a token** on that page. Choose **Only select repositories → neyfua.github.io** and keep **Contents: Read and write** as the only added permission. Store the token in your password manager. The page keeps it in memory only, so unlock again after a reload.
+2. Fill in the title, description and text, add pictures, and press **Publish**. This commits `notes/<title>.md` and the pictures in `docs/media/notes/` to `main`.
+3. Run `git pull` before working locally again. Edit or delete a post by changing its file in `notes/`.
+
+If the token leaks, revoke it in [GitHub settings](https://github.com/settings/personal-access-tokens).
+
 ## Publish updates
 
-1. Rebuild, then include the sources and generated `docs/` output in the same commit. Never commit secrets.
-2. Push to `main`. In **Settings → Pages**, the source should be **Deploy from a branch → main → /docs**. No custom workflow is needed.
-3. Check **Actions → pages build and deployment**, then open https://neyfua.github.io/ and verify the changes and links.
+1. Commit the sources and push to `main`. Never commit secrets.
+2. `.github/workflows/pages.yml` builds and deploys the site. In **Settings → Pages**, the source must be **GitHub Actions**.
+3. Check the **Actions** tab, then open https://neyfua.github.io/ and verify the changes and links.
 
 ## Optional Spotify presence
 
@@ -29,6 +39,6 @@ The site makes no Spotify requests by default. Connecting exposes **your current
 1. Create a Web API app in the [Spotify Dashboard](https://developer.spotify.com/dashboard). In `spotify/`, run `npx wrangler@4 login` and `npx wrangler@4 deploy` to create the Worker and its single Durable Object. Record the HTTPS `workers.dev` origin. Register that exact origin plus `/callback` as the app redirect URI.
 2. Still in `spotify/`, run `npx wrangler@4 secret put SPOTIFY_CLIENT_ID`, `npx wrangler@4 secret put SPOTIFY_CLIENT_SECRET` and `npx wrangler@4 secret put OWNER_KEY`. Enter each value at the prompt. Use a unique password-manager-generated owner key of at least 32 random characters. Never put these values in HTML, URLs or the repository.
 3. Visit the Worker’s `/connect` page over HTTPS, enter the owner key and authorize `user-read-currently-playing`. Check `/now` while playing, pausing and stopping a song. It returns display metadata or an idle state, not tokens or playback controls. Updates are shared for 20 seconds. If authorization fails or expires, reconnect via `/connect`.
-4. In the project root set `PUBLIC_SPOTIFY_ENDPOINT` in an ignored `.env` file to the Worker’s full public HTTPS `/now` URL. Rebuild and publish the site. Only this public URL goes into the generated HTML.
+4. Set the repository variable `PUBLIC_SPOTIFY_ENDPOINT` (**Settings → Secrets and variables → Actions → Variables**) to the Worker’s full public HTTPS `/now` URL, then rerun the Pages workflow. For local previews, put it in an ignored `.env` file. Only this public URL goes into the generated HTML.
 
 The Worker stores the owner’s OAuth tokens and temporary login state. It keeps no listening history. The footer requests status from Cloudflare and cover art from Spotify’s CDN. To disable sharing, use **Disconnect and delete tokens** on `/connect`, [revoke Spotify access](https://www.spotify.com/account/apps/), remove the endpoint setting, rebuild and republish. Removing the footer alone does not disable the public endpoint.
