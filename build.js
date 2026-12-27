@@ -148,7 +148,16 @@ await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
 const list = `<div class="notes">${notes.map(note =>
   `<a href="${note.url}">${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span>${note.minutes} min →</span></a>`).join('')}</div>`;
 await page('/blog/', 'Blogs', 'Blogs by neyfua.', `
-  <h1>Blogs<span>.</span></h1>${notes.length ? list : '<p>Nothing here yet.</p>'}`);
+  <div class="blog-heading">
+    <h1>Blogs<span>.</span></h1>
+    <a href="/write/" aria-label="Write a new blog post" title="Write a new blog post">
+      <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8"/>
+        <path d="m17 3 1-1a2.12 2.12 0 0 1 3 3L11 15l-4 1 1-4 9-9 3 3"/>
+      </svg>
+    </a>
+  </div>
+  ${notes.length ? list : '<p>Nothing here yet.</p>'}`);
 // Public shell only: GitHub rejects every publish without the owner's token.
 await page('/write/', 'Write', 'Write a blog.', `
   <h1>Write<span>.</span></h1>

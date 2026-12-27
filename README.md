@@ -20,7 +20,7 @@ The header shows an estimated visitor count from [Hits Counter](https://hitscoun
 
 ## Write a post
 
-Open https://neyfua.github.io/write/. The page is unlinked but its address is public; only a GitHub token that can write to this repository can publish.
+Select the pencil beside **Blogs** or open https://neyfua.github.io/write/. Anyone can open the page, but only a GitHub token that can write to this repository can publish.
 
 1. First time only: follow **Create a token** on that page. Choose **Only select repositories → neyfua.github.io** and keep **Contents: Read and write** as the only added permission. Store the token in your password manager. The page keeps it in memory only, so unlock again after a reload.
 2. Fill in the title, description and text, add pictures, and press **Publish**. This commits `notes/<title>.md` and the pictures in `docs/media/notes/` to `main`.
