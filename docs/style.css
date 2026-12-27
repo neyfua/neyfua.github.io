@@ -72,7 +72,7 @@ nav a { min-width: 44px; justify-content: center; gap: .3rem; }
 nav svg { color: var(--mint); }
 
 #work { display: grid; gap: 1.75rem; scroll-margin-top: 2rem; }
-.screen, video { width: 100%; aspect-ratio: 16/9; border-radius: 4px; }
+.screen, video { width: 100%; aspect-ratio: 16/10; border-radius: 4px; }
 .screen { position: relative; background: #08090b; }
 video { display: block; }
 .play {

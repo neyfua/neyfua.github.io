@@ -10,7 +10,7 @@ Ice Wings leads with a broad, cool silhouette. Lotus brings warmth to the frame 
 
 Give the moving image roughly two thirds of the desktop composition. Keep its title, short description and controls together in the remaining space. On narrow screens, let the poster lead and stack its caption below.
 
-Use the lower strip as a contact sheet. Its timestamps refer to the original recordings, not the trimmed silent clips. Keep originals in the ignored `vfx/` folder; publish only selected exports in `docs/media/`. Do not invent projects, articles, credits or listening data.
+Use the lower strip as a contact sheet. Timestamps and frame studies refer to the full recordings. Keep originals in the ignored `vfx/` folder; publish only web exports in `docs/media/`. Blur the desktop panel at the end of Lotus before publishing. Do not invent projects, articles, credits or listening data.
 
 | Element | Treatment |
 | --- | --- |

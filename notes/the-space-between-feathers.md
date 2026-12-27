@@ -2,12 +2,12 @@
 
 Pause Ice Wings just before the flash. The easiest way to find the character is to look for the hole in the middle of the spiral.
 
-At frame 105, most of the blue sits on the outside of the ring. Each feather points in a slightly different direction, but the gaps between them repeat. Even in a still image, you can follow the turn all the way around.
+At frame 198, most of the blue sits on the outside of the ring. Each feather points in a slightly different direction, but the gaps between them repeat. Even in a still image, you can follow the turn all the way around.
 
 <figure class="pair">
-  <img src="/media/frames/ice-wings-105.webp" width="640" height="360" alt="Separate feathers forming a circle around the character">
-  <img src="/media/frames/ice-wings-135.webp" width="640" height="360" alt="Feathers closing into a burst of white light">
-  <figcaption>Frames 105 and 135 · Half a second separates these two shapes.</figcaption>
+  <img src="/media/frames/ice-wings-198.webp" width="640" height="400" alt="Separate feathers forming a circle around the character">
+  <img src="/media/frames/ice-wings-228.webp" width="640" height="400" alt="Feathers closing into a burst of white light">
+  <figcaption>Frames 198 and 228 · Half a second separates these two shapes.</figcaption>
 </figure>
 
 ## Where the circle goes
