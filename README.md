@@ -16,6 +16,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 Use Bun 1.5 or newer. No dependency install is needed for the site. Open http://127.0.0.1:8000/ rather than a `file:` URL because links start at the site root. See [PORTFOLIO.md](PORTFOLIO.md) for the visual direction and release checks.
 
+The header shows an estimated visitor count from [Hits Counter](https://hitscounter.dev/). On the first production visit, the site saves a `portfolio-visited` flag in local storage and requests one increment. Return visits read the total without incrementing it. Other browsers, devices and cleared site data count separately. Local previews and `/write/` are excluded. The service sees the site root and visitor IP, not a visitor identifier, cookies or a referrer. The counter is public and can be inflated. A blocked first request can leave a visit uncounted.
+
 ## Write a post
 
 Open https://neyfua.github.io/write/. The page is unlinked but its address is public; only a GitHub token that can write to this repository can publish.

@@ -61,6 +61,7 @@ async function page(path, title, description, body, script) {
   <title>${Bun.escapeHTML(title)} — neyfua</title>
   <link rel="stylesheet" href="${await asset('style.css')}">
   <link rel="icon" href="${await asset('icon.png')}" type="image/png">
+  ${path === '/write/' ? '' : `<script defer src="${await asset('views.js')}"></script>`}
   ${script ? `<script defer src="${await asset(`${script}.js`)}"></script>` : ''}
   ${endpoint ? `<script defer src="${await asset('presence.js')}" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
 </head>
@@ -68,6 +69,13 @@ async function page(path, title, description, body, script) {
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <a class="wordmark" href="/" aria-label="neyfua home">neyfua<span>.</span></a>
+    <span class="views" role="img" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span></span>
+    </span>
     <nav aria-label="Main">${nav.join(' ')}</nav>
   </header>
   <main id="main">${body}</main>

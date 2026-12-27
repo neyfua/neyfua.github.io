@@ -67,11 +67,21 @@ svg { width: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.6; }
 header, nav, .switcher, .label { display: flex; align-items: center; }
 header {
   min-height: clamp(4.25rem, 7vw, 5.75rem);
-  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: clamp(.5rem, 2vw, 1rem);
   border-bottom: 1px solid var(--line);
 }
 .wordmark { font-size: 1.7rem; font-weight: 720; letter-spacing: -.075em; }
-nav { gap: clamp(.625rem, 3.6vw, 2.75rem); font-size: clamp(.8125rem, 2vw, .9375rem); }
+.views:not([hidden]) { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font: var(--mono); }
+.views svg { width: 1.125rem; color: var(--accent); }
+nav { margin-left: auto; gap: clamp(.625rem, 3.6vw, 2.75rem); font-size: clamp(.8125rem, 2vw, .9375rem); }
+@media (max-width: 23rem) {
+  .wordmark { font-size: 1.4rem; }
+  .views:not([hidden]) { gap: .2rem; font-size: .75rem; }
+  .views svg { width: 1rem; }
+  header { column-gap: .375rem; }
+  header nav { gap: .25rem; }
+}
 nav a { min-width: 44px; justify-content: center; gap: .3rem; }
 nav svg { color: var(--accent); }
 
