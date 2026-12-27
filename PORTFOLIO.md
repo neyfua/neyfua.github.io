@@ -6,17 +6,19 @@ Status: the homepage, archive, frame studies, Notes and About are static pages g
 
 A VFX artist’s personal archive, halfway between a digital artbook and a late-night workspace. Let the effects supply the color and motion. Visitors should see who neyfua is, what they make, and the quality of their work before scrolling through a biography.
 
-Ice Wings leads with a broad, cool silhouette. Lotus brings warmth to the frame strip. Keep both effects against the same near-black ground; mint marks interactions and punctuation rather than competing with the footage.
+Lotus leads with pink petals and gold light, followed by the cool silhouette of Ice Wings. Keep both effects against the same Rosé Pine base; rose marks links and punctuation rather than competing with the footage.
 
 Give the moving image roughly two thirds of the desktop composition. Keep its title, short description and controls together in the remaining space. On narrow screens, let the poster lead and stack its caption below.
 
-Use the lower strip as a contact sheet. Timestamps and frame studies refer to the full recordings. Keep originals in the ignored `vfx/` folder; publish only web exports in `docs/media/`. Blur the desktop panel at the end of Lotus before publishing. Do not invent projects, articles, credits or listening data.
+Keep frame studies on project pages, aligned with the full recordings. Keep originals in the ignored `vfx/` folder; publish only web exports in `docs/media/`. Blur the desktop panel at the end of Lotus before publishing. Do not invent projects, articles, credits or listening data.
 
 | Element | Treatment |
 | --- | --- |
-| Background | Soft near-black `#101114` |
-| Primary / secondary text | Warm white `#E8E8E6` / grey `#999BA3` |
-| Accent | Mint `#80EFCF`, retained from the existing wordmark; use sparingly |
+| Palette | [Rosé Pine](https://rosepinetheme.com/palette/), main variant. Use only its colors in the interface |
+| Background | Base `#191724`, Surface `#1F1D2E` behind video |
+| Primary / secondary text | Text `#E0DEF4` / Subtle `#908CAA` |
+| Rules / control borders | Highlight Med `#403D52` / Muted `#6E6A86`. Too dim for text |
+| Accent | Rose `#EBBCBA`; Iris `#C4A7E7` for hover and focus |
 | Typography | Archivo medium headings, Geist Sans body, Geist Mono metadata |
 | Composition | Asymmetric editorial grid, fine rules, generous space, square or 2–6px corners |
 | Interaction | Restrained 180–250ms transitions; keep motion in the artwork |
@@ -25,7 +27,7 @@ Avoid gradient headlines, glowing glass panels, floating navigation pills, unifo
 
 ## Pages and interactions
 
-- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Notes, About. A short artist introduction leads straight into a large featured video on the left and title, context, year, type and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with selected work, latest notes and the shared Spotify footer.
+- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Notes, About. A short artist introduction leads straight into a large featured video on the left and title, context, type and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with latest notes and the shared Spotify footer.
 - **`/work/` — Archive.** Two or three columns on desktop, one on mobile. Vary scale to emphasize standout work. Use still posters with explicit playback controls. Optional muted hover previews only on hover-capable devices. Play one preview at a time, stop offscreen and respect reduced motion. Reserve media dimensions and avoid fetching every video on page load.
 - **`/work/<slug>/` — Project.** Show the finished effect first. For the strongest pieces, add a frame study with selectable key frames, half-speed replay and short notes explaining choices. For example: anticipation, impact, expansion and dissipation. Use real frame numbers and stages appropriate to each effect. Link related articles.
 - **`/blog/` — Notes.** A chronological list of dates, titles and reading times, separated by fine rules. Keep the visible label “Notes” and the URL `/blog/`.

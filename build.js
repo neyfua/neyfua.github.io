@@ -2,17 +2,6 @@ import assert from 'node:assert/strict';
 
 const works = [
   {
-    id: 'ice-wings', title: 'Ice Wings', type: 'Transformation', duration: '00:39',
-    description: 'A spiral of ice feathers unfolds into wings. Loose shards hang in the air as the wings spread.',
-    note: 'the-space-between-feathers', date: '2026-12-27',
-    frames: [
-      [138, 'Lift', 'A thin ring crosses the ground. Dark blue tips lift on the right before the figure leaves the floor.'],
-      [198, 'Orbit', 'The feathers trace a circle around the figure, leaving a clear space in the middle.'],
-      [228, 'Flash', 'The circle collapses into a bright core. For an instant the individual feathers disappear.'],
-      [318, 'Spread', 'Two long arcs pull the eye out toward the wing tips. The loose feathers below still follow the original circle.'],
-    ],
-  },
-  {
     id: 'lotus', title: 'Lotus', type: 'Spell effect', duration: '00:28',
     description: 'Golden orbs converge in a flash of light. A pink lotus rises from the ground and scatters its petals.',
     note: 'from-orbit-to-bloom', date: '2026-12-27',
@@ -21,6 +10,17 @@ const works = [
       [368, 'Outline', 'A violet outline briefly sketches the flower before the solid petals appear.'],
       [518, 'Bloom', 'The column of light narrows. Dark seams separate the pink petals from the bright base.'],
       [608, 'Release', 'The camera drops to the grass. Smaller flowers and drifting petals carry the motion beyond the main bloom.'],
+    ],
+  },
+  {
+    id: 'ice-wings', title: 'Ice Wings', type: 'Transformation', duration: '00:39',
+    description: 'A spiral of ice feathers unfolds into wings. Loose shards hang in the air as the wings spread.',
+    note: 'the-space-between-feathers', date: '2026-12-27',
+    frames: [
+      [138, 'Lift', 'A thin ring crosses the ground. Dark blue tips lift on the right before the figure leaves the floor.'],
+      [198, 'Orbit', 'The feathers trace a circle around the figure, leaving a clear space in the middle.'],
+      [228, 'Flash', 'The circle collapses into a bright core. For an instant the individual feathers disappear.'],
+      [318, 'Spread', 'Two long arcs pull the eye out toward the wing tips. The loose feathers below still follow the original circle.'],
     ],
   },
 ];

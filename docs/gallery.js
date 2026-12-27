@@ -36,16 +36,3 @@ play.onclick = () => {
     if (error.name !== 'AbortError') console.error(error);
   });
 };
-
-const viewer = document.querySelector('dialog');
-const enlarged = viewer.querySelector('img');
-for (const link of document.querySelectorAll('.stills a')) {
-  link.onclick = event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    clips[current].pause();
-    enlarged.src = link.href;
-    enlarged.alt = link.querySelector('img').alt;
-    viewer.showModal();
-  };
-}
