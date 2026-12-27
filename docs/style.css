@@ -87,10 +87,13 @@ nav svg { color: var(--accent); }
 
 #work:where(:not([hidden])) { display: grid; gap: 1.75rem; scroll-margin-top: 2rem; }
 .screen, video { width: 100%; aspect-ratio: 16/10; border-radius: 4px; }
-.screen { position: relative; background: var(--surface); }
+.screen { position: relative; isolation: isolate; overflow: clip; background: var(--surface); }
 .screen, .details [aria-live] { display: grid; grid-template-columns: minmax(0, 1fr); }
 .screen video, .details article { grid-area: 1 / 1; }
-.screen:has([inert]), .details [aria-live]:has([inert]) { overflow: clip; }
+.screen video[inert] { z-index: -1; }
+/* Reserve the tallest description so the arrows stay put between works. */
+.details article[hidden] { display: block; visibility: hidden; }
+.details [aria-live]:has([inert]) { overflow: clip; overflow-clip-margin: 18px; }
 video { display: block; }
 .play {
   position: absolute;

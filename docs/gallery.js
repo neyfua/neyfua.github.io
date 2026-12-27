@@ -5,35 +5,45 @@ const switcher = document.querySelector('.switcher');
 let current = 0;
 
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-const timing = { duration: 380, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'both' };
+const timing = { duration: 560, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'both' };
 let finishSlide;
 
 function select(index, step) {
   finishSlide?.();
   const previous = current;
   clips[current].pause();
+  clips[current].controls = false;
   clips[current].hidden = descriptions[current].hidden = true;
   current = index;
   const clip = clips[current];
   clip.hidden = descriptions[current].hidden = false;
-  clip.controls = false;
   if (clip.currentTime > 0) clip.load();
   switcher.querySelector('b').textContent = String(current + 1).padStart(2, '0');
   play.querySelector('.duration').textContent = clip.dataset.duration;
   play.hidden = false;
 
   if (previous === current || !motion.matches) return;
-  const animations = [];
-  const offset = direction => `calc(${direction * 100}% + ${direction * 1.5}rem)`;
+  const edge = step > 0 ? 'inset(0 0 0 88%)' : 'inset(0 88% 0 0)';
   const outgoing = [clips[previous], descriptions[previous]];
   for (const element of outgoing) {
     element.inert = true;
     element.hidden = false;
-    animations.push(element.animate([{ translate: '0' }, { translate: offset(-step) }], timing));
   }
-  for (const element of [clip, descriptions[current], play]) {
-    animations.push(element.animate([{ translate: offset(step) }, { translate: '0' }], timing));
-  }
+  const animations = [
+    clip.animate([
+      { clipPath: edge, translate: `${step * 12}%` },
+      { clipPath: 'inset(0)', translate: '0' },
+    ], timing),
+    clips[previous].animate([{ opacity: 1 }, { opacity: .55 }], timing),
+    descriptions[previous].animate([
+      { opacity: 1, translate: '0' },
+      { opacity: 0, translate: `${-step * 16}px` },
+    ], { duration: 200, easing: 'ease-in', fill: 'both' }),
+    descriptions[current].animate([
+      { opacity: 0, translate: `${step * 16}px` },
+      { opacity: 1, translate: '0' },
+    ], { delay: 200, duration: 360, easing: 'ease-out', fill: 'both' }),
+  ];
   finishSlide = () => {
     animations[0].onfinish = null;
     for (const animation of animations) animation.cancel();
