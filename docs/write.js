@@ -34,6 +34,18 @@ login.onsubmit = event => {
     token = login.token.value.trim();
     const { permissions } = await github('');
     if (!permissions?.push) throw new Error('This account cannot publish here.');
+    if (edit !== null) {
+      if (!/^[a-z0-9-]+$/.test(edit)) throw new Error('Invalid work link.');
+      const file = await github(`/contents/works/${edit}.json?ref=main`);
+      const bytes = Uint8Array.from(atob(file.content), c => c.charCodeAt(0));
+      original = JSON.parse(new TextDecoder().decode(bytes));
+      originalSha = file.sha;
+      for (const key of ['title', 'description', 'platform', 'breakdown']) {
+        post[key].value = post[key].defaultValue = original[key] ?? '';
+      }
+      post.sourceTitle.value = post.sourceTitle.defaultValue = original.inspiration?.title ?? '';
+      post.sourceUrl.value = post.sourceUrl.defaultValue = original.inspiration?.url ?? '';
+    }
     try {
       localStorage.setItem('portfolio-editor', '1');
     } catch {
@@ -47,6 +59,15 @@ login.onsubmit = event => {
 };
 
 const isWork = Boolean(post.video);
+const edit = isWork ? new URLSearchParams(location.search).get('edit') : null;
+let original, originalSha;
+if (edit !== null) {
+  document.title = 'Edit work — neyfua';
+  document.querySelector('h1').firstChild.textContent = 'Edit work';
+  const media = post.querySelector('.media');
+  media.disabled = media.hidden = true;
+  post.querySelector('button').textContent = 'Save changes';
+}
 
 async function jpeg(file) {
   const image = await createImageBitmap(file).catch(() => {
@@ -76,8 +97,9 @@ if (!isWork) post.pictures.onchange = () => attempt(post, 'Adding pictures…', 
   return ['Pictures added to the post.'];
 });
 
-async function waitForPublication(slug, title) {
+async function waitForPublication(slug, title, updated) {
   const path = `/${isWork ? 'work' : 'blog'}/${slug}/`;
+  const marker = updated ? `data-work="${slug}:${updated}"` : `href="${path}"`;
   status.textContent = 'Saved to GitHub. Waiting for the site to update…';
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline) {
@@ -86,9 +108,9 @@ async function waitForPublication(slug, title) {
     const options = { cache: 'reload', signal: AbortSignal.timeout(8000) };
     try {
       const list = await fetch(isWork ? '/' : '/blog/', options);
-      if (!list.ok || !(await list.text()).includes(`href="${path}"`)) continue;
+      if (!list.ok || !(await list.text()).includes(marker)) continue;
       const article = await fetch(path, options);
-      if (!article.ok) continue;
+      if (!article.ok || (updated && !(await article.text()).includes(marker))) continue;
       const link = document.createElement('a');
       link.href = path;
       link.textContent = title;
@@ -110,21 +132,26 @@ async function upload(path, content) {
 }
 
 async function workFiles(slug, metadata) {
-  const file = post.video.files[0];
-  const extension = file.name.split('.').pop().toLowerCase();
-  if (!['webm', 'mp4'].includes(extension) || file.size > 50 * 1024 ** 2) {
-    throw new Error('Choose an MP4 or WebM up to 50 MiB.');
-  }
   metadata.platform = post.platform.value.trim();
   if (!metadata.platform || !metadata.description) throw new Error('Enter a platform and description.');
   metadata.breakdown = post.breakdown.value.trim();
   const title = post.sourceTitle.value.trim();
   const url = post.sourceUrl.value.trim();
+  delete metadata.inspiration;
   if (title || url) {
     if (!title || !URL.canParse(url) || new URL(url).protocol !== 'https:') {
       throw new Error('Include both an inspiration title and an HTTPS link, or leave both blank.');
     }
     metadata.inspiration = { title, url };
+  }
+  if (original) {
+    metadata.updated = Date.now();
+    return [];
+  }
+  const file = post.video.files[0];
+  const extension = file.name.split('.').pop().toLowerCase();
+  if (!['webm', 'mp4'].includes(extension) || file.size > 50 * 1024 ** 2) {
+    throw new Error('Choose an MP4 or WebM up to 50 MiB.');
   }
   const video = document.createElement('video');
   video.muted = true;
@@ -160,17 +187,21 @@ post.onsubmit = event => {
   attempt(post, 'Publishing…', async () => {
     const title = post.title.value.trim();
     const body = post.body?.value.trim();
-    const slug = title.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')
+    const slug = edit ?? title.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    if (!slug) throw new Error('The title needs at least one letter from a to z or a number.');
+    if (!title || !slug) throw new Error('The title needs at least one letter from a to z or a number.');
     if (!isWork && !body) throw new Error('The post is empty.');
     const file = isWork ? `works/${slug}.json` : `notes/${slug}.md`;
-    const metadata = { title, description: post.description.value.trim() };
+    const metadata = { ...original, title, description: post.description.value.trim() };
 
     const { sha: parent, commit } = await github('/commits/main');
     const existing = await github(`/git/trees/${commit.tree.sha}?recursive=1`);
     if (existing.truncated) throw new Error('GitHub could not check all existing files.');
-    if (existing.tree.some(entry => entry.path === file || (isWork && entry.path.startsWith(`docs/media/${slug}.`)))) {
+    if (original) {
+      if (existing.tree.find(entry => entry.path === file)?.sha !== originalSha) {
+        throw new Error('This work changed on GitHub. Copy your edits and reload before saving.');
+      }
+    } else if (existing.tree.some(entry => entry.path === file || (isWork && entry.path.startsWith(`docs/media/${slug}.`)))) {
       throw new Error('This title is already in use. Change the title.');
     }
 
@@ -189,20 +220,24 @@ post.onsubmit = event => {
     }
     tree.push({ path: file, mode: '100644', type: 'blob', content });
     const { sha: treeSha } = await github('/git/trees', { base_tree: commit.tree.sha, tree });
-    const { sha } = await github('/git/commits', { message: `Add ${isWork ? 'work' : 'blog'}: ${title}`, tree: treeSha, parents: [parent] });
+    const { sha } = await github('/git/commits', { message: `${original ? 'Edit' : 'Add'} ${isWork ? 'work' : 'blog'}: ${title}`, tree: treeSha, parents: [parent] });
     await github('/git/refs/heads/main', { sha }, 'PATCH');
 
     post.reset();
     pictures.clear();
     post.hidden = true;
     try {
-      return await waitForPublication(slug, title);
+      return await waitForPublication(slug, title, metadata.updated);
     } finally {
-      post.hidden = false;
+      if (!original) post.hidden = false;
     }
   });
 };
 
 window.onbeforeunload = event => {
+  if (original) {
+    if ([...post.elements].some(field => field.name && field.value !== field.defaultValue)) event.preventDefault();
+    return;
+  }
   if (post.title.value || post.body?.value || post.video?.files.length) event.preventDefault();
 };

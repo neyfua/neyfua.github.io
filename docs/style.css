@@ -128,7 +128,10 @@ video { display: block; }
   background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px);
 }
 h2 { font-size: clamp(2.25rem, 3.75vw, 3.375rem); letter-spacing: -.055em; font-weight: 550; }
-article h2 { margin: clamp(1rem, 2vw, 2rem) 0 .85rem; }
+article .editor-heading { margin: clamp(1rem, 2vw, 2rem) 0 .85rem; justify-content: flex-start; }
+article .editor-heading a { width: 34px; height: 34px; }
+article .editor-heading svg { width: 18px; }
+.media:not([hidden]) { display: contents; }
 article p { color: var(--muted); max-width: 42ch; text-wrap: pretty; }
 dl {
   display: grid;

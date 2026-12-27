@@ -1,21 +1,13 @@
 import assert from 'node:assert/strict';
 
-const works = [
-  {
-    id: 'lotus', title: 'Lotus', duration: '00:28',
-    inspiration: { title: 'Roblox VFX: Lotus', url: 'https://youtu.be/0aWTYOV8VtA?si=Oi8fq2CJdMdvxJjA' },
-    description: 'Golden orbs converge in a flash of light. A pink lotus rises from the ground and scatters its petals.',
-    frames: [
+const studies = new Map([
+  ['lotus', [
       [248, 'Orbit', 'Golden trails connect the moving orbs. Their paths overlap at the center.'],
       [368, 'Outline', 'A violet outline briefly sketches the flower before the solid petals appear.'],
       [518, 'Bloom', 'The column of light narrows. Dark seams separate the pink petals from the bright base.'],
       [608, 'Release', 'The camera drops to the grass. Smaller flowers and drifting petals carry the motion beyond the main bloom.'],
-    ],
-  },
-  {
-    id: 'ice-wings', title: 'Ice Wings', duration: '00:39',
-    description: 'A spiral of ice feathers unfolds into wings. Loose shards hang in the air as the wings spread.',
-    frames: [
+  ]],
+  ['ice-wings', [
       [138, 'Lift', 'A thin ring crosses the ground. Dark blue tips lift on the right before the figure leaves the floor.'],
       [198, 'Orbit', 'The feathers trace a circle around the figure, leaving a clear space in the middle.'],
       [228, 'Flash', 'The circle collapses into a bright core. For an instant the individual feathers disappear.'],
@@ -28,22 +20,22 @@ const works = [
       [1416, 'Sweep', 'A single wing fills the frame. Feathers trail behind the bright edge, so the direction still reads up close.'],
       [2184, 'Fold', 'The wings close into a ring behind the figure. Loose feathers break away along the outside.'],
       [2232, 'Snowflake', 'One large snowflake replaces the ring, then fades as the figure returns to normal.'],
-    ],
-  },
-];
+  ]],
+]);
 
-const uploads = [];
+const works = [];
 for await (const file of new Bun.Glob('works/*.json').scan()) {
   const work = await Bun.file(file).json();
   const id = file.slice(6, -5);
   assert.match(id, /^[a-z0-9-]+$/);
-  assert(!works.some(item => item.id === id));
+  assert(Number.isSafeInteger(work.updated ?? 0));
+  assert.match(work.cover ?? 'jpg', /^(jpg|webp)$/);
   assert.match(work.extension, /^(mp4|webm)$/);
   assert.match(work.duration, /^\d+:[0-5]\d$/);
   if (work.inspiration) assert.equal(new URL(work.inspiration.url).protocol, 'https:');
-  uploads.push({ ...work, id, frames: [] });
+  works.push({ ...work, id, frames: studies.get(id) ?? [] });
 }
-works.unshift(...uploads.sort((a, b) => b.created - a.created));
+works.sort((a, b) => b.created - a.created);
 
 const discord = 'https://discord.com/users/461151815111671809';
 const github = 'https://github.com/neyfua';
@@ -104,7 +96,7 @@ async function page(path, title, description, body, script) {
 }
 
 function clip(work, hidden = false) {
-  return `<video muted playsinline controls preload="none" data-duration="${work.duration}" aria-label="${Bun.escapeHTML(work.title)}" src="/media/${work.id}.${work.extension ?? 'webm'}" poster="/media/${work.id}.${work.extension ? 'jpg' : 'webp'}"${hidden ? ' hidden' : ''}></video>`;
+  return `<video muted playsinline controls preload="none" data-work="${work.id}:${work.updated ?? 0}" data-duration="${work.duration}" aria-label="${Bun.escapeHTML(work.title)}" src="/media/${work.id}.${work.extension}" poster="/media/${work.id}.${work.cover ?? 'jpg'}"${hidden ? ' hidden' : ''}></video>`;
 }
 
 const notes = [];
@@ -164,9 +156,9 @@ await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
 
 const list = `<div class="notes">${notes.map(note =>
   `<a href="${note.url}">${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span class="reading">${counter(true)}${note.minutes} min →</span></a>`).join('')}</div>`;
-function editorHeading(title, href, label) {
+function editorHeading(title, href, label, featured = false) {
   return `<div class="editor-heading">
-    <h1>${title}<span>.</span></h1>
+    ${featured ? `<h2>${title}</h2>` : `<h1>${title}<span>.</span></h1>`}
     <a hidden href="${href}" aria-label="${label}" title="${label}">
       <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
         <path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8"/>
@@ -193,9 +185,11 @@ for (const work of [false, true]) {
     <label>Description <input type="text" name="description" required></label>
     ${work ? `
     <label>Platform <input name="platform" value="Roblox" required></label>
+    <fieldset class="media">
     <label>Video (MP4 or WebM, up to 50 MiB) <input type="file" name="video" accept="video/mp4,video/webm" required></label>
     <label>Cover image <input type="file" name="cover" accept="image/*" required></label>
     <p>The original video will be public, including audio and metadata. Check it before publishing.</p>
+    </fieldset>
     <label>Inspired by (optional title) <input name="sourceTitle"></label>
     <label>Inspiration link (optional HTTPS URL) <input type="url" name="sourceUrl" pattern="https://.+"></label>
     <label>Breakdown (optional) <textarea name="breakdown" rows="5"></textarea></label>
@@ -225,7 +219,8 @@ const homepage = (await Bun.file('home.html').text())
   .replace('{{clips}}', () => works.map((work, index) => clip(work, index > 0)).join('\n'))
   .replace('{{descriptions}}', () => works.map((work, index) => `
     <article${index ? ' hidden' : ''}>
-      <h2>${Bun.escapeHTML(work.title)}</h2><p>${Bun.escapeHTML(work.description)}</p>
+      ${editorHeading(Bun.escapeHTML(work.title), `/write/work/?edit=${work.id}`, `Edit ${Bun.escapeHTML(work.title)}`, true)}
+      <p>${Bun.escapeHTML(work.description)}</p>
       <dl><dt>Platform</dt><dd>${Bun.escapeHTML(work.platform ?? 'Roblox')}</dd>${work.inspiration ? `<dt>Inspired by</dt><dd><a href="${Bun.escapeHTML(work.inspiration.url)}">${Bun.escapeHTML(work.inspiration.title)}</a></dd>` : ''}</dl>
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
     </article>`).join(''))

@@ -6,7 +6,7 @@ This is a [GitHub Pages user site](https://docs.github.com/en/pages/getting-star
 
 ## Build and preview
 
-Edit `home.html`, or the work data and shared templates in `build.js`. Posts are Markdown files in `notes/`. Keep browser scripts, styles, fonts and selected media in `docs/`. The `index.html` files are generated and ignored by Git. Raw recordings in `vfx/` are local only.
+Edit `home.html`, work details in `works/`, or frame studies and shared templates in `build.js`. Posts are Markdown files in `notes/`. Keep browser scripts, styles, fonts and selected media in `docs/`. The `index.html` files are generated and ignored by Git. Raw recordings in `vfx/` are local only.
 
 ```sh
 bun build.js
@@ -20,9 +20,11 @@ The header shows an estimated visitor count from [Hits Counter](https://hitscoun
 
 Each blog post has its own visitor count keyed by its public URL. Only opening the article counts a visit. The homepage and Blogs list read the totals without incrementing them.
 
-## Add featured work
+## Add or edit featured work
 
-Unlock `/write/work/` with the same repository token as the blog editor. Either unlock enables both pencil shortcuts in this browser. The shortcuts are not access controls; GitHub checks write permission.
+Unlock `/write/work/` with the same repository token as the blog editor. Either unlock enables the pencil shortcuts in this browser. The shortcuts are not access controls; GitHub checks write permission.
+
+On Home, use the pencil beside a featured title to edit its details. Unlock, change the fields and choose **Save changes**. The URL, video, cover, frame study and display order stay the same.
 
 Enter the title, description and platform, select a cover and a playable MP4 or WebM up to 50 MiB, and optionally include a breakdown and inspiration credit. The original video (including audio and metadata) becomes public. Publish adds the newest piece first on Home and Work, with its own detail page. Pull before editing locally; metadata lives in `works/` and media in `docs/media/`.
 
