@@ -73,7 +73,7 @@ header {
 }
 .wordmark { font-size: 1.7rem; font-weight: 720; letter-spacing: -.075em; }
 .views:not([hidden]) { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font: var(--mono); }
-.views svg { width: 1.125rem; color: var(--accent); }
+.views svg { width: 1.125rem; }
 nav { margin-left: auto; gap: clamp(.625rem, 3.6vw, 2.75rem); font-size: clamp(.8125rem, 2vw, .9375rem); }
 @media (max-width: 23rem) {
   .wordmark { font-size: 1.4rem; }
