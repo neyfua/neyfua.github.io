@@ -20,7 +20,7 @@ The header shows an estimated visitor count from [Hits Counter](https://hitscoun
 
 ## Write a post
 
-Select the pencil beside **Blogs** or open https://neyfua.github.io/write/. Anyone can open the page, but only a GitHub token that can write to this repository can publish.
+Open https://neyfua.github.io/write/ directly the first time on each trusted browser. A successful unlock saves only a `portfolio-editor` flag so the pencil appears beside **Blogs** on future visits. Clear the flag to hide it. Anyone can open the page or reveal the shortcut; only GitHub write access allows publishing.
 
 1. First time only: follow **Create a token** on that page. Choose **Only select repositories → neyfua.github.io** and keep **Contents: Read and write** as the only added permission. Store the token in your password manager. The page keeps it in memory only, so unlock again after a reload.
 2. Fill in the title, description and text, add pictures, and press **Publish**. This commits `notes/<title>.md` and the pictures in `docs/media/notes/` to `main`.

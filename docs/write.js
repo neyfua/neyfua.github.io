@@ -34,6 +34,11 @@ login.onsubmit = event => {
     token = login.token.value.trim();
     const { permissions } = await github('');
     if (!permissions?.push) throw new Error('This account cannot publish here.');
+    try {
+      localStorage.setItem('portfolio-editor', '1');
+    } catch {
+      // Blocked storage must not prevent publishing.
+    }
     login.hidden = true;
     post.hidden = false;
     post.title.focus();
