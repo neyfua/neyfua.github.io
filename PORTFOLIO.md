@@ -1,0 +1,58 @@
+# neyfua.github.io — Portfolio design plan
+
+Status: the homepage, archive, frame studies, Notes and About are static pages generated into `docs/`. Spotify is opt-in. See [README.md](README.md) for the build, owner authorization and deployment steps.
+
+## Creative direction: After Hours
+
+A VFX artist’s personal archive, halfway between a digital artbook and a late-night workspace. Let the effects supply the color and motion. Visitors should see who neyfua is, what they make, and the quality of their work before scrolling through a biography.
+
+Ice Wings leads with a broad, cool silhouette. Lotus brings warmth to the frame strip. Keep both effects against the same near-black ground; mint marks interactions and punctuation rather than competing with the footage.
+
+Give the moving image roughly two thirds of the desktop composition. Keep its title, short description and controls together in the remaining space. On narrow screens, let the poster lead and stack its caption below.
+
+Use the lower strip as a contact sheet. Its timestamps refer to the original recordings, not the trimmed silent clips. Keep originals in the ignored `vfx/` folder; publish only selected exports in `docs/media/`. Do not invent projects, articles, credits or listening data.
+
+| Element | Treatment |
+| --- | --- |
+| Background | Soft near-black `#101114` |
+| Primary / secondary text | Warm white `#E8E8E6` / grey `#999BA3` |
+| Accent | Mint `#80EFCF`, retained from the existing wordmark; use sparingly |
+| Typography | Archivo medium headings, Geist Sans body, Geist Mono metadata |
+| Composition | Asymmetric editorial grid, fine rules, generous space, square or 2–6px corners |
+| Interaction | Restrained 180–250ms transitions; keep motion in the artwork |
+
+Avoid gradient headlines, glowing glass panels, floating navigation pills, uniform card grids, cursor particles, fake terminals, skill bars, splash screens and generic marketing copy.
+
+## Pages and interactions
+
+- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Notes, About. A short artist introduction leads straight into a large featured video on the left and title, context, year, type and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with selected work, latest notes and the shared Spotify footer.
+- **`/work/` — Archive.** Two or three columns on desktop, one on mobile. Vary scale to emphasize standout work. Use still posters with explicit playback controls. Optional muted hover previews only on hover-capable devices. Play one preview at a time, stop offscreen and respect reduced motion. Reserve media dimensions and avoid fetching every video on page load.
+- **`/work/<slug>/` — Project.** Show the finished effect first. For the strongest pieces, add a frame study with selectable key frames, half-speed replay and short notes explaining choices. For example: anticipation, impact, expansion and dissipation. Use real frame numbers and stages appropriate to each effect. Link related articles.
+- **`/blog/` — Notes.** A chronological list of dates, titles and reading times, separated by fine rules. Keep the visible label “Notes” and the URL `/blog/`.
+- **`/blog/<slug>/` — Article.** Artist’s notebook: experiments, process and lessons. Use 17–18px body text, roughly 65 characters per line, wider clips and comparison images, and links back to projects. No sidebar or newsletter popup.
+- **`/about/` — About.** Short bio, tools, contact and social links. No separate contact or Spotify page.
+
+## Spotify presence
+
+Use a custom, read-only footer across pages, not a floating player. Show the owner’s listening status, not the visitor’s. Never autoplay music or expose playback controls.
+
+| State | Presentation |
+| --- | --- |
+| Playing | Album artwork, track title, artist, elapsed time and duration, progress bar, link to Spotify. Animate the equalizer only while playing and only if motion is allowed. |
+| Paused | Label as paused, freeze progress and stop animation. |
+| No active playback | “Not listening right now” without stale track details. |
+| API unavailable | Hide the presence section; the rest of the site must work independently. |
+
+GitHub Pages is static. A separate Cloudflare Worker holds OAuth secrets, requests the owner’s [currently playing track](https://developer.spotify.com/personal/documentation/web-api/reference/get-the-users-currently-playing-track) with `user-read-currently-playing`, briefly caches results and returns only public display fields. Visitors do not sign in.
+
+Before activating, confirm owner eligibility, willingness to share live listening publicly, [Spotify access tier](https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers), public-display terms, attribution and quotas. The Personal tier requires Premium for the app owner.
+
+## Release checks
+
+1. Keep the real clips, their 60 fps frame numbers and the notes in sync. Review both projects on desktop and mobile.
+2. Build with Bun’s Markdown renderer. Keep the generated HTML in `docs/` alongside the native video, JavaScript and CSS.
+3. Test the links between each breakdown and its note, play and pause, preview behavior and half-speed replay.
+4. When enabling Spotify, test playing, paused, idle and unavailable.
+5. Check 375, 768, 1024 and 1440px layouts, keyboard navigation, visible focus, 44px touch targets, text contrast, captions where applicable, reduced motion, video loading and direct page links. Verify deployment at `https://neyfua.github.io/` with `/` as the base.
+
+Keep this planning file outside the published site.

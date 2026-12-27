@@ -1,0 +1,4 @@
+/vfx/
+.dev.vars*
+.env*
+.wrangler/

@@ -3,19 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>neyfua — Portfolio</title>
-  <style>
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #10151b; color: #f3f5fa; font-family: system-ui, sans-serif; }
-    h1 { margin: 0 0 .35em; font-size: min(20vw, 9rem); letter-spacing: -.07em; line-height: 1.15; }
-    span, a { color: #80efcf; }
-    a { text-underline-offset: .35em; }
-    a:hover { color: white; }
-  </style>
+  <meta name="description" content="Real-time Roblox VFX by neyfua. Watch Ice Wings and Lotus and inspect individual frames.">
+  <title>Visual effects artist — neyfua</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <script defer src="/gallery.js"></script>
+  
 </head>
 <body>
-  <main>
-    <h1>neyfua<span>.</span></h1>
-    <a href="https://github.com/neyfua?tab=repositories">View projects on GitHub ↗</a>
-  </main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <a class="wordmark" href="/" aria-label="neyfua home">neyfua<span>.</span></a>
+    <nav aria-label="Main"><a href="/work/">Work</a> <a href="/blog/">Notes</a> <a href="/about/">About</a></nav>
+  </header>
+  <main id="main">    <h1>Visual effects artist<span>.</span></h1>
+    <section id="work" aria-label="Featured work">
+      <div class="screen">
+        <video muted playsinline controls preload="none" data-duration="00:05" aria-label="Ice Wings, silent clip" src="/media/ice-wings.webm" poster="/media/ice-wings.webp"></video>
+<video muted playsinline controls preload="none" data-duration="00:08" aria-label="Lotus, silent clip" src="/media/lotus.webm" poster="/media/lotus.webp" hidden></video>
+        <button class="play" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></svg>
+          Play clip
+          <span class="duration">00:05</span>
+        </button>
+      </div>
+      <div class="details">
+        <p class="label">Featured work</p>
+        <div aria-live="polite" aria-atomic="true">
+          
+    <article>
+      <h2>Ice Wings</h2><p>A spiral of ice feathers unfolds into wings. Loose shards hang in the air as the wings spread.</p>
+      <dl><dt>Platform</dt><dd>Roblox</dd><dt>Type</dt><dd>Transformation</dd></dl>
+      <a class="action" href="/work/ice-wings/">View breakdown →</a>
+    </article>
+    <article hidden>
+      <h2>Lotus</h2><p>Golden orbs converge in a flash of light. A pink lotus rises from the ground and scatters its petals.</p>
+      <dl><dt>Platform</dt><dd>Roblox</dd><dt>Type</dt><dd>Spell effect</dd></dl>
+      <a class="action" href="/work/lotus/">View breakdown →</a>
+    </article>
+        </div>
+        <div class="switcher" hidden>
+          <span class="count"><b>01</b> / 02</span>
+          <button aria-label="Previous work"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+          <button aria-label="Next work"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section id="frames" aria-labelledby="frame-title">
+      <h2 id="frame-title">Selected frames</h2>
+      <div class="stills">
+        <a href="media/bloom.webp">
+          <img loading="lazy" src="media/bloom.webp" alt="Pink lotus petals glowing above the grass" width="1280" height="720">
+          Lotus <span>00:09.76</span>
+        </a>
+        <a href="media/crystal.webp">
+          <img loading="lazy" src="media/crystal.webp" alt="Blue crystals bursting from the ground" width="1280" height="720">
+          Ice Wings <span>00:17.56</span>
+        </a>
+        <a href="media/orbit.webp">
+          <img loading="lazy" src="media/orbit.webp" alt="Golden orbs trailing ribbons of light" width="1280" height="720">
+          Lotus <span>00:21.65</span>
+        </a>
+      </div>
+    </section>
+    <section class="section"><h2>Latest notes</h2><div class="notes"><a href="/blog/the-space-between-feathers/"><time datetime="2026-12-27">27 Dec 2026</time><strong>The space between feathers</strong><span>1 min →</span></a><a href="/blog/from-orbit-to-bloom/"><time datetime="2026-12-27">27 Dec 2026</time><strong>From orbit to bloom</strong><span>1 min →</span></a></div></section>
+  <dialog aria-label="Enlarged frame">
+    <form method="dialog"><button>Close <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg></button></form>
+    <img alt="">
+  </dialog>
+</main>
+  <footer>
+    <div id="presence" hidden></div>
+    <div class="links"><a href="/">neyfua<span>.</span></a><a href="https://discord.com/users/461151815111671809">Discord ↗</a><a href="https://github.com/neyfua">GitHub ↗</a></div>
+  </footer>
 </body>
 </html>
