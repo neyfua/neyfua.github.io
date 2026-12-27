@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 const works = [
   {
     id: 'lotus', title: 'Lotus', duration: '00:28',
+    inspiration: { title: 'Roblox VFX: Lotus', url: 'https://youtu.be/0aWTYOV8VtA?si=Oi8fq2CJdMdvxJjA' },
     description: 'Golden orbs converge in a flash of light. A pink lotus rises from the ground and scatters its petals.',
     note: 'from-orbit-to-bloom', date: '2026-12-27',
     frames: [
@@ -146,7 +147,7 @@ const homepage = (await Bun.file('home.html').text())
   .replace('{{descriptions}}', works.map((work, index) => `
     <article${index ? ' hidden' : ''}>
       <h2>${work.title}</h2><p>${work.description}</p>
-      <dl><dt>Platform</dt><dd>Roblox</dd></dl>
+      <dl><dt>Platform</dt><dd>Roblox</dd>${work.inspiration ? `<dt>Inspired by</dt><dd><a href="${work.inspiration.url}">${work.inspiration.title}</a></dd>` : ''}</dl>
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
     </article>`).join(''))
   .replace('{{notes}}', `<section class="section"><h2>Latest notes</h2>${list}</section>`);
