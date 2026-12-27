@@ -35,16 +35,25 @@ login.onsubmit = event => {
     const { permissions } = await github('');
     if (!permissions?.push) throw new Error('This account cannot publish here.');
     if (edit !== null) {
-      if (!/^[a-z0-9-]+$/.test(edit)) throw new Error('Invalid work link.');
-      const file = await github(`/contents/works/${edit}.json?ref=main`);
+      if (!/^[a-z0-9-]+$/.test(edit)) throw new Error('Invalid edit link.');
+      const file = await github(`/contents/${sourcePath(edit)}?ref=main`);
       const bytes = Uint8Array.from(atob(file.content), c => c.charCodeAt(0));
-      original = JSON.parse(new TextDecoder().decode(bytes));
-      originalSha = file.sha;
-      for (const key of ['title', 'description', 'platform', 'breakdown']) {
-        post[key].value = post[key].defaultValue = original[key] ?? '';
+      const source = new TextDecoder().decode(bytes);
+      let fields;
+      if (isWork) {
+        original = JSON.parse(source);
+        fields = { ...original, sourceTitle: original.inspiration?.title, sourceUrl: original.inspiration?.url };
+      } else {
+        // Only rewrite the JSON-quoted front matter produced by this editor.
+        const match = source.match(/^---\ntitle: (.+)\ndescription: (.+)\ndate: (.+)\n(?:updated: \d+\n)?---\n([\s\S]*)$/);
+        if (!match) throw new Error('Unsupported post format. Edit the Markdown file on GitHub.');
+        original = { title: JSON.parse(match[1]), description: JSON.parse(match[2]), date: JSON.parse(match[3]) };
+        fields = { ...original, body: match[4] };
       }
-      post.sourceTitle.value = post.sourceTitle.defaultValue = original.inspiration?.title ?? '';
-      post.sourceUrl.value = post.sourceUrl.defaultValue = original.inspiration?.url ?? '';
+      originalSha = file.sha;
+      for (const field of post.querySelectorAll('input:not([type=file]), textarea')) {
+        field.value = field.defaultValue = fields[field.name] ?? '';
+      }
     }
     try {
       localStorage.setItem('portfolio-editor', '1');
@@ -59,13 +68,15 @@ login.onsubmit = event => {
 };
 
 const isWork = Boolean(post.video);
-const edit = isWork ? new URLSearchParams(location.search).get('edit') : null;
+const sourcePath = slug => isWork ? `works/${slug}.json` : `notes/${slug}.md`;
+const edit = new URLSearchParams(location.search).get('edit');
 let original, originalSha;
 if (edit !== null) {
-  document.title = 'Edit work — neyfua';
-  document.querySelector('h1').firstChild.textContent = 'Edit work';
+  const heading = isWork ? 'Edit work' : 'Edit blog post';
+  document.title = `${heading} — neyfua`;
+  document.querySelector('h1').firstChild.textContent = heading;
   const media = post.querySelector('.media');
-  media.disabled = media.hidden = true;
+  if (media) media.disabled = media.hidden = true;
   post.querySelector('button').textContent = 'Save changes';
 }
 
@@ -99,7 +110,7 @@ if (!isWork) post.pictures.onchange = () => attempt(post, 'Adding pictures…', 
 
 async function waitForPublication(slug, title, updated) {
   const path = `/${isWork ? 'work' : 'blog'}/${slug}/`;
-  const marker = updated ? `data-work="${slug}:${updated}"` : `href="${path}"`;
+  const marker = updated ? `data-${isWork ? 'work' : 'post'}="${slug}:${updated}"` : `href="${path}"`;
   status.textContent = 'Saved to GitHub. Waiting for the site to update…';
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline) {
@@ -191,7 +202,7 @@ post.onsubmit = event => {
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (!title || !slug) throw new Error('The title needs at least one letter from a to z or a number.');
     if (!isWork && !body) throw new Error('The post is empty.');
-    const file = isWork ? `works/${slug}.json` : `notes/${slug}.md`;
+    const file = sourcePath(slug);
     const metadata = { ...original, title, description: post.description.value.trim() };
 
     const { sha: parent, commit } = await github('/commits/main');
@@ -199,7 +210,7 @@ post.onsubmit = event => {
     if (existing.truncated) throw new Error('GitHub could not check all existing files.');
     if (original) {
       if (existing.tree.find(entry => entry.path === file)?.sha !== originalSha) {
-        throw new Error('This work changed on GitHub. Copy your edits and reload before saving.');
+        throw new Error('The file changed on GitHub. Copy your edits and reload before saving.');
       }
     } else if (existing.tree.some(entry => entry.path === file || (isWork && entry.path.startsWith(`docs/media/${slug}.`)))) {
       throw new Error('This title is already in use. Change the title.');
@@ -211,7 +222,8 @@ post.onsubmit = event => {
       tree.push(...await workFiles(slug, metadata));
       content = JSON.stringify(metadata, null, 2) + '\n';
     } else {
-      metadata.date = new Date().toLocaleString('sv').replace(' ', 'T');
+      metadata.date ??= new Date().toLocaleString('sv').replace(' ', 'T');
+      if (original) metadata.updated = Date.now();
       const meta = Object.entries(metadata).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
       content = `---\n${meta}\n---\n${body}\n`;
       for (const [path, picture] of pictures) {

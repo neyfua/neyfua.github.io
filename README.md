@@ -35,7 +35,8 @@ Open https://neyfua.github.io/write/ directly the first time on each trusted bro
 1. First time only: [create a GitHub token](https://github.com/settings/personal-access-tokens/new?name=neyfua.github.io%20notes&contents=write). Choose **Only select repositories → neyfua.github.io** and keep **Contents: Read and write** as the only added permission. Store the token in your password manager. The page keeps it in memory only, so unlock again after a reload.
 2. Fill in the title, description and text, add pictures, and press **Publish**. This commits `notes/<title>.md` and the pictures in `docs/media/notes/` to `main`.
    Wait for **Published** before opening the link. The editor checks that both the article and its entry on Blogs are live. If it cannot confirm within two minutes, check the [Pages workflow](https://github.com/neyfua/neyfua.github.io/actions/workflows/pages.yml) instead of resubmitting the saved post.
-3. Run `git pull` before working locally again. Edit or delete a post by changing its file in `notes/`.
+3. To edit, open the post and click the pencil beside its title. Unlock, edit the Markdown or add pictures, then choose **Save changes**. The URL and publication date stay the same.
+4. Run `git pull` before working locally again. Delete a post by removing its file in `notes/`.
 
 If the token leaks, revoke it in [GitHub settings](https://github.com/settings/personal-access-tokens).
 

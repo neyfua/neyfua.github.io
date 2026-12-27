@@ -88,6 +88,9 @@ nav svg { color: var(--accent); }
 #work { display: grid; gap: 1.75rem; scroll-margin-top: 2rem; }
 .screen, video { width: 100%; aspect-ratio: 16/10; border-radius: 4px; }
 .screen { position: relative; background: var(--surface); }
+.screen, .details [aria-live] { display: grid; grid-template-columns: minmax(0, 1fr); }
+.screen video, .details article { grid-area: 1 / 1; }
+.screen:has([inert]), .details [aria-live]:has([inert]) { overflow: clip; }
 video { display: block; }
 .play {
   position: absolute;
@@ -128,7 +131,7 @@ video { display: block; }
   background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px);
 }
 h2 { font-size: clamp(2.25rem, 3.75vw, 3.375rem); letter-spacing: -.055em; font-weight: 550; }
-article .editor-heading { margin: clamp(1rem, 2vw, 2rem) 0 .85rem; justify-content: flex-start; }
+.details .editor-heading { margin: clamp(1rem, 2vw, 2rem) 0 .85rem; justify-content: flex-start; }
 article .editor-heading a { width: 34px; height: 34px; }
 article .editor-heading svg { width: 18px; }
 .media:not([hidden]) { display: contents; }
@@ -227,6 +230,7 @@ nav [aria-current], .action, .slow, [aria-pressed=true] strong { color: var(--ac
 .essay { max-width: 55rem; margin: auto; font-size: 1.125rem; line-height: 1.7; }
 .essay > * { max-width: 38rem; margin-inline: auto; }
 .essay .back { display: flex; }
+.essay .editor-heading { align-items: baseline; overflow-wrap: anywhere; }
 .essay h1 { font-size: clamp(2.3rem, 5vw, 4rem); margin-block: 1rem; text-wrap: balance; }
 .essay p { color: var(--ink); margin-block: 1.4rem; }
 .essay .meta { font: var(--mono); line-height: 1.6; color: var(--muted); }

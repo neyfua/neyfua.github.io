@@ -75,7 +75,7 @@ async function page(path, title, description, body, script) {
   <link rel="stylesheet" href="${await asset('style.css')}">
   <link rel="icon" href="${await asset('icon.png')}" type="image/png">
   <script defer src="${await asset('views.js')}"${script === 'write' ? ' data-read-only' : ''}></script>
-  ${path === '/' || path === '/blog/' ? `<script defer src="${await asset('pencil.js')}"></script>` : ''}
+  ${path === '/' || path.startsWith('/blog/') ? `<script defer src="${await asset('pencil.js')}"></script>` : ''}
   ${script ? `<script defer src="${await asset(`${script}.js`)}"></script>` : ''}
   ${endpoint ? `<script defer src="${await asset('presence.js')}" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
 </head>
@@ -102,8 +102,11 @@ function clip(work, hidden = false) {
 const notes = [];
 for await (const file of new Bun.Glob('notes/*.md').scan()) {
   const [, meta, body] = (await Bun.file(file).text()).match(/^---\n(.*?)\n---\n(.*)$/s) ?? assert.fail(`${file} has no front matter`);
-  const { title, description, date } = Bun.YAML.parse(meta);
-  notes.push({ title, description, date, body, url: `/blog/${file.slice(6, -3)}/`, minutes: Math.ceil(body.split(/\s+/).length / 210) });
+  const { title, description, date, updated = 0 } = Bun.YAML.parse(meta);
+  assert(Number.isSafeInteger(updated));
+  const slug = file.slice(6, -3);
+  assert.match(slug, /^[a-z0-9-]+$/);
+  notes.push({ title, description, date, body, slug, marker: `data-post="${slug}:${updated}"`, url: `/blog/${slug}/`, minutes: Math.ceil(body.split(/\s+/).length / 210) });
 }
 notes.sort((a, b) => b.date.localeCompare(a.date));
 const stamp = ({ date }) => {
@@ -112,9 +115,9 @@ const stamp = ({ date }) => {
 };
 for (const note of notes) {
   await page(note.url, note.title, note.description, `
-    <article class="essay">
+    <article class="essay" ${note.marker}>
       <a class="back" href="/blog/">← Blogs</a>
-      <h1>${Bun.escapeHTML(note.title)}</h1>
+      ${editorHeading(`<h1>${Bun.escapeHTML(note.title)}</h1>`, `/write/?edit=${note.slug}`, 'Edit blog post')}
       <p class="meta">${stamp(note)} · ${note.minutes} min read ${counter(true)}</p>
       <p class="lead">${Bun.escapeHTML(note.description)}</p>
       ${Bun.markdown.html(note.body)}
@@ -155,10 +158,10 @@ await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
   </div>`, 'archive');
 
 const list = `<div class="notes">${notes.map(note =>
-  `<a href="${note.url}">${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span class="reading">${counter(true)}${note.minutes} min →</span></a>`).join('')}</div>`;
-function editorHeading(title, href, label, featured = false) {
+  `<a href="${note.url}" ${note.marker}>${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span class="reading">${counter(true)}${note.minutes} min →</span></a>`).join('')}</div>`;
+function editorHeading(heading, href, label) {
   return `<div class="editor-heading">
-    ${featured ? `<h2>${title}</h2>` : `<h1>${title}<span>.</span></h1>`}
+    ${heading}
     <a hidden href="${href}" aria-label="${label}" title="${label}">
       <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
         <path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8"/>
@@ -168,7 +171,7 @@ function editorHeading(title, href, label, featured = false) {
   </div>`;
 }
 await page('/blog/', 'Blogs', 'Blogs by neyfua.', `
-  ${editorHeading('Blogs', '/write/', 'Write a new blog post')}
+  ${editorHeading('<h1>Blogs<span>.</span></h1>', '/write/', 'Write a new blog post')}
   ${notes.length ? list : '<p>Nothing here yet.</p>'}`);
 // Public shell only: GitHub rejects every publish without the owner's token.
 for (const work of [false, true]) {
@@ -214,12 +217,12 @@ await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', 
   </section>`);
 
 const homepage = (await Bun.file('home.html').text())
-  .replace('{{heading}}', editorHeading('VFX Artist', '/write/work/', 'Add featured work'))
+  .replace('{{heading}}', editorHeading('<h1>VFX Artist<span>.</span></h1>', '/write/work/', 'Add featured work'))
   .replace('{{total}}', String(works.length).padStart(2, '0'))
   .replace('{{clips}}', () => works.map((work, index) => clip(work, index > 0)).join('\n'))
   .replace('{{descriptions}}', () => works.map((work, index) => `
     <article${index ? ' hidden' : ''}>
-      ${editorHeading(Bun.escapeHTML(work.title), `/write/work/?edit=${work.id}`, `Edit ${Bun.escapeHTML(work.title)}`, true)}
+      ${editorHeading(`<h2>${Bun.escapeHTML(work.title)}</h2>`, `/write/work/?edit=${work.id}`, `Edit ${Bun.escapeHTML(work.title)}`)}
       <p>${Bun.escapeHTML(work.description)}</p>
       <dl><dt>Platform</dt><dd>${Bun.escapeHTML(work.platform ?? 'Roblox')}</dd>${work.inspiration ? `<dt>Inspired by</dt><dd><a href="${Bun.escapeHTML(work.inspiration.url)}">${Bun.escapeHTML(work.inspiration.title)}</a></dd>` : ''}</dl>
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
