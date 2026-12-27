@@ -134,7 +134,7 @@ await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', 
       <p>My tools are Roblox Studio and Luau. For questions about a shot or a project, reach me on Discord.</p>
       <a class="action" href="${discord}">Contact on Discord ↗</a>
     </div>
-    <a href="/work/ice-wings/"><img src="/media/crystal.webp" width="1280" height="720" alt="Ice Wings — see the project behind this burst of crystals"></a>
+    <img src="/media/neyfua-pfp.jpg" width="720" height="735" alt="neyfua’s profile picture: a fluffy white puppy in a navy beret and cape, holding a lantern">
   </section>`);
 
 const homepage = (await Bun.file('home.html').text())

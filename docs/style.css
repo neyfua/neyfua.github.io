@@ -186,6 +186,8 @@ nav [aria-current], .links span, .action, .slow, [aria-pressed=true] strong { co
 .strip span { display: block; margin-top: 1rem; }
 .strip strong { display: block; font-size: 1.25rem; font-weight: 500; color: var(--ink); margin: .3rem 0; }
 .about { margin-top: clamp(2.5rem, 7vw, 7rem); }
+/* Crops the black bars baked into the photo. */
+.about img { aspect-ratio: 720 / 715; object-fit: cover; object-position: 50% 25%; }
 .notes a {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -244,7 +246,7 @@ progress { width: 100%; height: 6px; margin-bottom: .5rem; accent-color: var(--a
 @media (min-width: 60rem) {
   #work, .study { grid-template-columns: minmax(0, 2.4fr) minmax(18rem, 1fr); gap: 5%; align-items: center; }
   .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .about { grid-template-columns: 2fr 3fr; gap: 6%; align-items: center; }
+  .about { grid-template-columns: 3fr 2fr; gap: 6%; align-items: center; }
   .details { padding-block: .5rem; align-self: stretch; }
 }
 @media (prefers-reduced-motion: reduce) {
