@@ -27,6 +27,7 @@ const works = [
 
 const discord = 'https://discord.com/users/461151815111671809';
 const github = 'https://github.com/neyfua';
+const spotify = 'https://open.spotify.com/user/1lrr3glnl1r8jtitkxs15a3r6?si=43b0062ad6124cfc';
 const endpoint = process.env.PUBLIC_SPOTIFY_ENDPOINT;
 if (endpoint) {
   const url = new URL(endpoint);
@@ -61,7 +62,7 @@ async function page(path, title, description, body, script) {
   <main id="main">${body}</main>
   <footer>
     <div id="presence" hidden></div>
-    <div class="links"><a href="/">neyfua<span>.</span></a><a href="${discord}">Discord ↗</a><a href="${github}">GitHub ↗</a></div>
+    <div class="links"><a href="${discord}">Discord ↗</a><a href="${github}">GitHub ↗</a><a href="${spotify}">Spotify ↗</a></div>
   </footer>
 </body>
 </html>\n`);

@@ -146,14 +146,13 @@ dd { text-align: right; }
 
 .skip { position: absolute; top: -10rem; background: var(--paper); padding: .75rem; z-index: 1; }
 .skip:focus { top: 1rem; }
-nav [aria-current], .links span, .action, .slow, [aria-pressed=true] strong { color: var(--accent); }
+nav [aria-current], .action, .slow, [aria-pressed=true] strong { color: var(--accent); }
 .action:hover, .slow:hover { text-decoration: underline; text-underline-offset: .25rem; }
 .details .action { margin-bottom: 1rem; }
 .back, .meta, .archive p, .section > p, .notes time, .notes span, .links { color: var(--muted); }
 .back { margin: 1.75rem 0; }
 .links, .archive a { display: flex; align-items: center; gap: 1.25rem; }
-.links a:first-child { margin-right: auto; color: var(--ink); font-weight: 600; }
-.links { font-size: .925rem; }
+.links { justify-content: flex-end; font-size: .925rem; }
 .section, footer {
   margin-top: clamp(3rem, 6vw, 6rem);
   padding-top: 2rem;
