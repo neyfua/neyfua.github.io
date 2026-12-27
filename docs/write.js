@@ -65,6 +65,34 @@ post.pictures.onchange = () => attempt(post, 'Adding pictures…', async () => {
   return ['Pictures added to the post.'];
 });
 
+async function waitForPublication(slug, title) {
+  const path = `/blog/${slug}/`;
+  status.textContent = 'Saved to GitHub. Waiting for the post and Blogs list to go live…';
+  const deadline = Date.now() + 120000;
+  while (Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 5000));
+    // Refresh the actual navigation URLs, not just a cache-busted copy.
+    const options = { cache: 'reload', signal: AbortSignal.timeout(8000) };
+    try {
+      const list = await fetch('/blog/', options);
+      if (!list.ok || !(await list.text()).includes(`href="${path}"`)) continue;
+      const article = await fetch(path, options);
+      if (!article.ok) continue;
+      const link = document.createElement('a');
+      link.href = path;
+      link.textContent = title;
+      return ['Published: ', link];
+    } catch (error) {
+      if (error.name !== 'TimeoutError' && !(error instanceof TypeError)) throw error;
+    }
+  }
+
+  const workflow = document.createElement('a');
+  workflow.href = 'https://github.com/neyfua/neyfua.github.io/actions/workflows/pages.yml';
+  workflow.textContent = 'Check the Pages deployment';
+  return ['Saved to GitHub, but publication is not confirmed. Don’t submit again. ', workflow];
+}
+
 post.onsubmit = event => {
   event.preventDefault();
   attempt(post, 'Publishing…', async () => {
@@ -95,10 +123,12 @@ post.onsubmit = event => {
 
     post.reset();
     pictures.clear();
-    const link = document.createElement('a');
-    link.href = `/blog/${slug}/`;
-    link.textContent = title;
-    return ['Published. It takes a few minutes to appear: ', link];
+    post.hidden = true;
+    try {
+      return await waitForPublication(slug, title);
+    } finally {
+      post.hidden = false;
+    }
   });
 };
 
