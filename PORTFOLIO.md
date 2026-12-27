@@ -10,7 +10,7 @@ Lotus leads with pink petals and gold light, followed by the cool silhouette of 
 
 Give the moving image roughly two thirds of the desktop composition. Keep its title, short description and controls together in the remaining space. On narrow screens, let the poster lead and stack its caption below.
 
-Keep frame studies on project pages, aligned with the full recordings. Keep originals in the ignored `vfx/` folder; publish only web exports in `docs/media/`. Blur the desktop panel at the end of Lotus before publishing. Do not invent projects, articles, credits or listening data.
+Keep frame studies on project pages, aligned with the full recordings. Keep originals in the ignored `vfx/` folder; publish only web exports in `docs/media/`. The desktop panels at the end of both videos stay unblurred by choice. Do not invent projects, articles, credits or listening data.
 
 | Element | Treatment |
 | --- | --- |

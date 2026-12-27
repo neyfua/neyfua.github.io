@@ -172,7 +172,7 @@ nav [aria-current], .action, .slow, [aria-pressed=true] strong { color: var(--ac
   color: var(--muted);
 }
 .slow { border: 1px solid var(--line); padding: .5rem 1rem; margin: .5rem 0; }
-.strip { margin-top: 1.6rem; gap: 1.4rem; }
+.strip { margin-top: 1.6rem; gap: 2.25rem 1.4rem; }
 .strip button {
   display: block;
   text-align: left;
