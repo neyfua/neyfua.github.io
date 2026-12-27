@@ -27,7 +27,7 @@ Avoid gradient headlines, glowing glass panels, floating navigation pills, unifo
 
 ## Pages and interactions
 
-- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Notes, About. A short artist introduction leads straight into a large featured video on the left and title, context, type and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with latest notes and the shared Spotify footer.
+- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Notes, About. A short artist introduction leads straight into a large featured video on the left and title, context, platform and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with latest notes and the shared Spotify footer.
 - **`/work/` — Archive.** Two or three columns on desktop, one on mobile. Vary scale to emphasize standout work. Use still posters with explicit playback controls. Optional muted hover previews only on hover-capable devices. Play one preview at a time, stop offscreen and respect reduced motion. Reserve media dimensions and avoid fetching every video on page load.
 - **`/work/<slug>/` — Project.** Show the finished effect first. For the strongest pieces, add a frame study with selectable key frames, half-speed replay and short notes explaining choices. For example: anticipation, impact, expansion and dissipation. Use real frame numbers and stages appropriate to each effect. Link related articles.
 - **`/blog/` — Notes.** A chronological list of dates, titles and reading times, separated by fine rules. Keep the visible label “Notes” and the URL `/blog/`.

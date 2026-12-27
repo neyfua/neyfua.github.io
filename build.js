@@ -142,7 +142,7 @@ const homepage = (await Bun.file('home.html').text())
   .replace('{{descriptions}}', works.map((work, index) => `
     <article${index ? ' hidden' : ''}>
       <h2>${work.title}</h2><p>${work.description}</p>
-      <dl><dt>Platform</dt><dd>Roblox</dd><dt>Type</dt><dd>${work.type}</dd></dl>
+      <dl><dt>Platform</dt><dd>Roblox</dd></dl>
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
     </article>`).join(''))
   .replace('{{notes}}', `<section class="section"><h2>Latest notes</h2>${list}</section>`);
