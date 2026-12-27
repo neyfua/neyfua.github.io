@@ -46,40 +46,46 @@ login.onsubmit = event => {
   });
 };
 
-post.pictures.onchange = () => attempt(post, 'Adding pictures…', async () => {
+const isWork = Boolean(post.video);
+
+async function jpeg(file) {
+  const image = await createImageBitmap(file).catch(() => {
+    throw new Error(`${file.name} is not a readable image. Try JPEG or PNG.`);
+  });
+  // Redrawing strips metadata such as GPS location and flattens animations.
+  const scale = Math.min(1, 1920 / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#191724';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  return canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+}
+
+if (!isWork) post.pictures.onchange = () => attempt(post, 'Adding pictures…', async () => {
   const files = [...post.pictures.files];
   post.pictures.value = '';
   for (const file of files) {
-    const image = await createImageBitmap(file).catch(() => {
-      throw new Error(`${file.name} is not a picture this browser can read. Try JPEG or PNG.`);
-    });
-    // Redrawing shrinks the picture and drops metadata such as GPS location.
-    // shortcut: animated GIFs become a still, upload originals if posts need animation.
-    const scale = Math.min(1, 1920 / Math.max(image.width, image.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(image.width * scale);
-    canvas.height = Math.round(image.height * scale);
-    const context = canvas.getContext('2d');
-    context.fillStyle = '#191724';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const path = `/media/notes/${crypto.randomUUID()}.jpg`;
-    pictures.set(path, canvas.toDataURL('image/jpeg', 0.88).split(',')[1]);
+    pictures.set(path, await jpeg(file));
     post.body.setRangeText(`\n\n![](${path})\n\n`, post.body.selectionStart, post.body.selectionEnd, 'end');
   }
   return ['Pictures added to the post.'];
 });
 
 async function waitForPublication(slug, title) {
-  const path = `/blog/${slug}/`;
-  status.textContent = 'Saved to GitHub. Waiting for the post and Blogs list to go live…';
+  const path = `/${isWork ? 'work' : 'blog'}/${slug}/`;
+  status.textContent = 'Saved to GitHub. Waiting for the site to update…';
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 5000));
     // Refresh the actual navigation URLs, not just a cache-busted copy.
     const options = { cache: 'reload', signal: AbortSignal.timeout(8000) };
     try {
-      const list = await fetch('/blog/', options);
+      const list = await fetch(isWork ? '/' : '/blog/', options);
       if (!list.ok || !(await list.text()).includes(`href="${path}"`)) continue;
       const article = await fetch(path, options);
       if (!article.ok) continue;
@@ -98,32 +104,92 @@ async function waitForPublication(slug, title) {
   return ['Saved to GitHub, but publication is not confirmed. Don’t submit again. ', workflow];
 }
 
+async function upload(path, content) {
+  const { sha } = await github('/git/blobs', { content, encoding: 'base64' });
+  return { path: `docs${path}`, mode: '100644', type: 'blob', sha };
+}
+
+async function workFiles(slug, metadata) {
+  const file = post.video.files[0];
+  const extension = file.name.split('.').pop().toLowerCase();
+  if (!['webm', 'mp4'].includes(extension) || file.size > 50 * 1024 ** 2) {
+    throw new Error('Choose an MP4 or WebM up to 50 MiB.');
+  }
+  metadata.platform = post.platform.value.trim();
+  if (!metadata.platform || !metadata.description) throw new Error('Enter a platform and description.');
+  metadata.breakdown = post.breakdown.value.trim();
+  const title = post.sourceTitle.value.trim();
+  const url = post.sourceUrl.value.trim();
+  if (title || url) {
+    if (!title || !URL.canParse(url) || new URL(url).protocol !== 'https:') {
+      throw new Error('Include both an inspiration title and an HTTPS link, or leave both blank.');
+    }
+    metadata.inspiration = { title, url };
+  }
+  const video = document.createElement('video');
+  video.muted = true;
+  video.src = URL.createObjectURL(file);
+  try {
+    await new Promise((resolve, reject) => {
+      video.onloadeddata = resolve;
+      video.onerror = () => reject(new Error('This browser cannot play the selected video.'));
+    });
+    if (!video.videoWidth || !Number.isFinite(video.duration)) throw new Error('Choose a video with a readable duration.');
+    const seconds = Math.ceil(video.duration);
+    metadata.duration = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+  } finally {
+    URL.revokeObjectURL(video.src);
+  }
+  metadata.extension = extension;
+  metadata.created = Date.now();
+  const cover = await jpeg(post.cover.files[0]);
+  const content = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  return [
+    await upload(`/media/${slug}.${extension}`, content),
+    await upload(`/media/${slug}.jpg`, cover),
+  ];
+}
+
 post.onsubmit = event => {
   event.preventDefault();
   attempt(post, 'Publishing…', async () => {
     const title = post.title.value.trim();
-    const body = post.body.value.trim();
+    const body = post.body?.value.trim();
     const slug = title.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (!slug) throw new Error('The title needs at least one letter from a to z or a number.');
-    if (!body) throw new Error('The post is empty.');
-    const file = `notes/${slug}.md`;
+    if (!isWork && !body) throw new Error('The post is empty.');
+    const file = isWork ? `works/${slug}.json` : `notes/${slug}.md`;
+    const metadata = { title, description: post.description.value.trim() };
 
     const { sha: parent, commit } = await github('/commits/main');
     const existing = await github(`/git/trees/${commit.tree.sha}?recursive=1`);
-    if (existing.tree.some(entry => entry.path === file)) throw new Error('A post with this title already exists. Change the title.');
-
-    const date = new Date().toLocaleString('sv').replace(' ', 'T');
-    const meta = Object.entries({ title, description: post.description.value.trim(), date })
-      .map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
-    const tree = [{ path: file, mode: '100644', type: 'blob', content: `---\n${meta}\n---\n${body}\n` }];
-    for (const [path, content] of pictures) {
-      if (!body.includes(path)) continue;
-      const { sha } = await github('/git/blobs', { content, encoding: 'base64' });
-      tree.push({ path: `docs${path}`, mode: '100644', type: 'blob', sha });
+    if (existing.truncated) throw new Error('GitHub could not check all existing files.');
+    if (existing.tree.some(entry => entry.path === file || (isWork && entry.path.startsWith(`docs/media/${slug}.`)))) {
+      throw new Error('This title is already in use. Change the title.');
     }
+
+    const tree = [];
+    let content;
+    if (isWork) {
+      tree.push(...await workFiles(slug, metadata));
+      content = JSON.stringify(metadata, null, 2) + '\n';
+    } else {
+      metadata.date = new Date().toLocaleString('sv').replace(' ', 'T');
+      const meta = Object.entries(metadata).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
+      content = `---\n${meta}\n---\n${body}\n`;
+      for (const [path, picture] of pictures) {
+        if (body.includes(path)) tree.push(await upload(path, picture));
+      }
+    }
+    tree.push({ path: file, mode: '100644', type: 'blob', content });
     const { sha: treeSha } = await github('/git/trees', { base_tree: commit.tree.sha, tree });
-    const { sha } = await github('/git/commits', { message: `Add blog: ${title}`, tree: treeSha, parents: [parent] });
+    const { sha } = await github('/git/commits', { message: `Add ${isWork ? 'work' : 'blog'}: ${title}`, tree: treeSha, parents: [parent] });
     await github('/git/refs/heads/main', { sha }, 'PATCH');
 
     post.reset();
@@ -138,5 +204,5 @@ post.onsubmit = event => {
 };
 
 window.onbeforeunload = event => {
-  if (post.body.value) event.preventDefault();
+  if (post.title.value || post.body?.value || post.video?.files.length) event.preventDefault();
 };

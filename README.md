@@ -20,6 +20,12 @@ The header shows an estimated visitor count from [Hits Counter](https://hitscoun
 
 Each blog post has its own visitor count keyed by its public URL. Only opening the article counts a visit. The homepage and Blogs list read the totals without incrementing them.
 
+## Add featured work
+
+Unlock `/write/work/` with the same repository token as the blog editor. Either unlock enables both pencil shortcuts in this browser. The shortcuts are not access controls; GitHub checks write permission.
+
+Enter the title, description and platform, select a cover and a playable MP4 or WebM up to 50 MiB, and optionally include a breakdown and inspiration credit. The original video (including audio and metadata) becomes public. Publish adds the newest piece first on Home and Work, with its own detail page. Pull before editing locally; metadata lives in `works/` and media in `docs/media/`.
+
 ## Write a post
 
 Open https://neyfua.github.io/write/ directly the first time on each trusted browser. A successful unlock saves only a `portfolio-editor` flag so the pencil appears beside **Blogs** on future visits. Clear the flag to hide it. Anyone can open the page or reveal the shortcut; only GitHub write access allows publishing.

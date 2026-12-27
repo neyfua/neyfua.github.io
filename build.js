@@ -32,6 +32,19 @@ const works = [
   },
 ];
 
+const uploads = [];
+for await (const file of new Bun.Glob('works/*.json').scan()) {
+  const work = await Bun.file(file).json();
+  const id = file.slice(6, -5);
+  assert.match(id, /^[a-z0-9-]+$/);
+  assert(!works.some(item => item.id === id));
+  assert.match(work.extension, /^(mp4|webm)$/);
+  assert.match(work.duration, /^\d+:[0-5]\d$/);
+  if (work.inspiration) assert.equal(new URL(work.inspiration.url).protocol, 'https:');
+  uploads.push({ ...work, id, frames: [] });
+}
+works.unshift(...uploads.sort((a, b) => b.created - a.created));
+
 const discord = 'https://discord.com/users/461151815111671809';
 const github = 'https://github.com/neyfua';
 const spotify = 'https://open.spotify.com/user/1lrr3glnl1r8jtitkxs15a3r6?si=43b0062ad6124cfc';
@@ -65,11 +78,12 @@ async function page(path, title, description, body, script) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${Bun.escapeHTML(description)}">
-  ${path === '/write/' ? '<meta name="robots" content="noindex">' : ''}
+  ${script === 'write' ? '<meta name="robots" content="noindex">' : ''}
   <title>${Bun.escapeHTML(title)} — neyfua</title>
   <link rel="stylesheet" href="${await asset('style.css')}">
   <link rel="icon" href="${await asset('icon.png')}" type="image/png">
-  <script defer src="${await asset('views.js')}"${path === '/write/' ? ' data-read-only' : ''}></script>
+  <script defer src="${await asset('views.js')}"${script === 'write' ? ' data-read-only' : ''}></script>
+  ${path === '/' || path === '/blog/' ? `<script defer src="${await asset('pencil.js')}"></script>` : ''}
   ${script ? `<script defer src="${await asset(`${script}.js`)}"></script>` : ''}
   ${endpoint ? `<script defer src="${await asset('presence.js')}" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
 </head>
@@ -90,7 +104,7 @@ async function page(path, title, description, body, script) {
 }
 
 function clip(work, hidden = false) {
-  return `<video muted playsinline controls preload="none" data-duration="${work.duration}" aria-label="${work.title}" src="/media/${work.id}.webm" poster="/media/${work.id}.webp"${hidden ? ' hidden' : ''}></video>`;
+  return `<video muted playsinline controls preload="none" data-duration="${work.duration}" aria-label="${Bun.escapeHTML(work.title)}" src="/media/${work.id}.${work.extension ?? 'webm'}" poster="/media/${work.id}.${work.extension ? 'jpg' : 'webp'}"${hidden ? ' hidden' : ''}></video>`;
 }
 
 const notes = [];
@@ -126,15 +140,16 @@ for (const work of works) {
     <a class="back" href="/work/">← All work</a>
     <div class="study">
       ${clip(work)}
-      <div><p class="label">VFX</p><h1>${work.title}</h1>
-        <p>${work.description}</p>
+      <div><p class="label">VFX</p><h1>${Bun.escapeHTML(work.title)}</h1>
+        <p>${Bun.escapeHTML(work.description)}</p>
+        ${work.breakdown ? `<p>${Bun.escapeHTML(work.breakdown)}</p>` : ''}
         <button class="slow" hidden>Replay at half speed</button>
       </div>
     </div>
-    <section class="section"><h2>Frame study</h2>
+    ${frames.length ? `<section class="section"><h2>Frame study</h2>
       <p>Choose a moment to pause the clip there. Frame numbers start at zero, at 60 fps.</p>
       <div class="strip">${frames.join('')}</div>
-    </section>`, 'study');
+    </section>` : ''}`, 'study');
 }
 
 await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
@@ -142,27 +157,32 @@ await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
   <div class="archive">${works.map(work => `
     <article>
       ${clip(work)}
-      <a href="/work/${work.id}/"><h2>${work.title}</h2><span>Breakdown →</span></a>
-      <p>VFX · Roblox · ${work.duration}</p>
+      <a href="/work/${work.id}/"><h2>${Bun.escapeHTML(work.title)}</h2><span>Breakdown →</span></a>
+      <p>VFX · ${Bun.escapeHTML(work.platform ?? 'Roblox')} · ${work.duration}</p>
     </article>`).join('')}
   </div>`, 'archive');
 
 const list = `<div class="notes">${notes.map(note =>
   `<a href="${note.url}">${stamp(note)}<strong>${Bun.escapeHTML(note.title)}</strong><span class="reading">${counter(true)}${note.minutes} min →</span></a>`).join('')}</div>`;
-await page('/blog/', 'Blogs', 'Blogs by neyfua.', `
-  <div class="blog-heading">
-    <h1>Blogs<span>.</span></h1>
-    <a hidden href="/write/" aria-label="Write a new blog post" title="Write a new blog post">
+function editorHeading(title, href, label) {
+  return `<div class="editor-heading">
+    <h1>${title}<span>.</span></h1>
+    <a hidden href="${href}" aria-label="${label}" title="${label}">
       <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
         <path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8"/>
         <path d="m17 3 1-1a2.12 2.12 0 0 1 3 3L11 15l-4 1 1-4 9-9 3 3"/>
       </svg>
     </a>
-  </div>
-  ${notes.length ? list : '<p>Nothing here yet.</p>'}`, 'blog');
+  </div>`;
+}
+await page('/blog/', 'Blogs', 'Blogs by neyfua.', `
+  ${editorHeading('Blogs', '/write/', 'Write a new blog post')}
+  ${notes.length ? list : '<p>Nothing here yet.</p>'}`);
 // Public shell only: GitHub rejects every publish without the owner's token.
-await page('/write/', 'Write', 'Write a blog.', `
-  <h1>Write<span>.</span></h1>
+for (const work of [false, true]) {
+  const heading = work ? 'New work' : 'Write';
+  await page(work ? '/write/work/' : '/write/', heading, work ? 'Add featured work.' : 'Write a blog.', `
+  <h1>${heading}<span>.</span></h1>
   <form class="compose">
     <input type="text" name="username" value="neyfua" autocomplete="username" hidden>
     <label>GitHub token <input type="password" name="token" autocomplete="current-password" required></label>
@@ -171,12 +191,23 @@ await page('/write/', 'Write', 'Write a blog.', `
   <form class="compose" hidden>
     <label>Title <input type="text" name="title" required></label>
     <label>Description <input type="text" name="description" required></label>
+    ${work ? `
+    <label>Platform <input name="platform" value="Roblox" required></label>
+    <label>Video (MP4 or WebM, up to 50 MiB) <input type="file" name="video" accept="video/mp4,video/webm" required></label>
+    <label>Cover image <input type="file" name="cover" accept="image/*" required></label>
+    <p>The original video will be public, including audio and metadata. Check it before publishing.</p>
+    <label>Inspired by (optional title) <input name="sourceTitle"></label>
+    <label>Inspiration link (optional HTTPS URL) <input type="url" name="sourceUrl" pattern="https://.+"></label>
+    <label>Breakdown (optional) <textarea name="breakdown" rows="5"></textarea></label>
+    ` : `
     <label>Pictures <input type="file" name="pictures" accept="image/*" multiple></label>
     <label>Post <textarea name="body" rows="18" aria-describedby="format" required></textarea></label>
     <p id="format">Markdown works: ## Heading, **bold**, [link](https://…). Pictures go in at the cursor; add a description between the [ ] if you want one.</p>
+    `}
     <button class="slow">Publish</button>
   </form>
   <p id="status" role="status"></p>`, 'write');
+}
 await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', `
   <h1>About<span>.</span></h1>
   <section class="about">
@@ -189,11 +220,13 @@ await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', 
   </section>`);
 
 const homepage = (await Bun.file('home.html').text())
-  .replace('{{clips}}', works.map((work, index) => clip(work, index > 0)).join('\n'))
-  .replace('{{descriptions}}', works.map((work, index) => `
+  .replace('{{heading}}', editorHeading('VFX Artist', '/write/work/', 'Add featured work'))
+  .replace('{{total}}', String(works.length).padStart(2, '0'))
+  .replace('{{clips}}', () => works.map((work, index) => clip(work, index > 0)).join('\n'))
+  .replace('{{descriptions}}', () => works.map((work, index) => `
     <article${index ? ' hidden' : ''}>
-      <h2>${work.title}</h2><p>${work.description}</p>
-      <dl><dt>Platform</dt><dd>Roblox</dd>${work.inspiration ? `<dt>Inspired by</dt><dd><a href="${work.inspiration.url}">${work.inspiration.title}</a></dd>` : ''}</dl>
+      <h2>${Bun.escapeHTML(work.title)}</h2><p>${Bun.escapeHTML(work.description)}</p>
+      <dl><dt>Platform</dt><dd>${Bun.escapeHTML(work.platform ?? 'Roblox')}</dd>${work.inspiration ? `<dt>Inspired by</dt><dd><a href="${Bun.escapeHTML(work.inspiration.url)}">${Bun.escapeHTML(work.inspiration.title)}</a></dd>` : ''}</dl>
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
     </article>`).join(''))
   .replace('{{notes}}', () => notes.length ? `<section class="section"><h2>Latest blogs</h2>${list}</section>` : '');

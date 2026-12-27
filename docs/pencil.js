@@ -1,4 +1,4 @@
-const pencil = document.querySelector('.blog-heading a');
+const pencil = document.querySelector('.editor-heading a');
 
 function updatePencil() {
   try {
