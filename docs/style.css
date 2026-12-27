@@ -187,7 +187,7 @@ nav [aria-current], .links span, .action, .slow, [aria-pressed=true] strong { co
 .strip strong { display: block; font-size: 1.25rem; font-weight: 500; color: var(--ink); margin: .3rem 0; }
 .about { margin-top: clamp(2.5rem, 7vw, 7rem); }
 /* Crops the black bars baked into the photo. */
-.about img { aspect-ratio: 720 / 715; object-fit: cover; object-position: 50% 25%; }
+.about img { aspect-ratio: 720 / 715; object-fit: cover; object-position: 50% 25%; border-radius: 12px; }
 .notes a {
   display: grid;
   grid-template-columns: 1fr auto;

@@ -48,7 +48,7 @@ async function page(path, title, description, body, script) {
   <meta name="description" content="${Bun.escapeHTML(description)}">
   <title>${Bun.escapeHTML(title)} — neyfua</title>
   <link rel="stylesheet" href="/style.css">
-  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon.png" type="image/png">
   ${script ? `<script defer src="/${script}.js"></script>` : ''}
   ${endpoint ? `<script defer src="/presence.js" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
 </head>
