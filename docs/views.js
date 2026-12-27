@@ -1,6 +1,8 @@
+const readOnlyViews = document.currentScript.hasAttribute('data-read-only');
+
 async function showViews() {
   const key = 'portfolio-visited';
-  const returning = localStorage.getItem(key) !== null;
+  const returning = readOnlyViews || localStorage.getItem(key) !== null;
   // Mark before sending so navigating away during the request cannot count twice.
   if (!returning) localStorage.setItem(key, '1');
   const url = new URL(returning ? 'https://hitscounter.dev/api/history' : 'https://hitscounter.dev/api/hit?output=json');

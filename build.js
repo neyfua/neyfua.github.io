@@ -61,7 +61,7 @@ async function page(path, title, description, body, script) {
   <title>${Bun.escapeHTML(title)} — neyfua</title>
   <link rel="stylesheet" href="${await asset('style.css')}">
   <link rel="icon" href="${await asset('icon.png')}" type="image/png">
-  ${path === '/write/' ? '' : `<script defer src="${await asset('views.js')}"></script>`}
+  <script defer src="${await asset('views.js')}"${path === '/write/' ? ' data-read-only' : ''}></script>
   ${script ? `<script defer src="${await asset(`${script}.js`)}"></script>` : ''}
   ${endpoint ? `<script defer src="${await asset('presence.js')}" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
 </head>
@@ -165,7 +165,6 @@ await page('/write/', 'Write', 'Write a blog.', `
     <input type="text" name="username" value="neyfua" autocomplete="username" hidden>
     <label>GitHub token <input type="password" name="token" autocomplete="current-password" required></label>
     <button class="slow">Unlock</button>
-    <p>Owner only. <a href="https://github.com/settings/personal-access-tokens/new?name=neyfua.github.io%20notes&contents=write">Create a token</a> limited to the neyfua.github.io repository.</p>
   </form>
   <form class="compose" hidden>
     <label>Title <input type="text" name="title" required></label>

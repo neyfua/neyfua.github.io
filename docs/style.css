@@ -206,8 +206,8 @@ nav [aria-current], .action, .slow, [aria-pressed=true] strong { color: var(--ac
 .blog-heading a:hover { color: var(--iris); border-color: currentColor; }
 .blog-heading svg { width: 22px; }
 .about h3 { margin: 0 0 1rem; font-size: clamp(1.6rem, 2.2vw, 2rem); font-weight: 550; letter-spacing: -.04em; }
-:is(.about p, dd, .essay :is(p, li), .compose p) a { display: inline; color: var(--accent); text-decoration: underline; text-underline-offset: .25rem; }
-:is(.about p, dd, .essay :is(p, li), .compose p) a:hover { color: var(--iris); }
+:is(.about p, dd, .essay :is(p, li)) a { display: inline; color: var(--accent); text-decoration: underline; text-underline-offset: .25rem; }
+:is(.about p, dd, .essay :is(p, li)) a:hover { color: var(--iris); }
 /* Crops the black bars baked into the photo. */
 .about img { aspect-ratio: 720 / 715; object-fit: cover; object-position: 50% 25%; border-radius: 24px; }
 .notes a {

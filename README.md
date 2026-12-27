@@ -16,13 +16,13 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 Use Bun 1.5 or newer. No dependency install is needed for the site. Open http://127.0.0.1:8000/ rather than a `file:` URL because links start at the site root. See [PORTFOLIO.md](PORTFOLIO.md) for the visual direction and release checks.
 
-The header shows an estimated visitor count from [Hits Counter](https://hitscounter.dev/). On the first production visit, the site saves a `portfolio-visited` flag in local storage and requests one increment. Return visits read the total without incrementing it. Other browsers, devices and cleared site data count separately. Local previews and `/write/` are excluded. The service sees the site root and visitor IP, not a visitor identifier, cookies or a referrer. The counter is public and can be inflated. A blocked first request can leave a visit uncounted.
+The header shows an estimated visitor count from [Hits Counter](https://hitscounter.dev/). On the first public visit, the site saves a `portfolio-visited` flag in local storage and requests one increment. Return visits and `/write/` read the total without incrementing it. Local previews are excluded. Other browsers, devices and cleared site data count separately. The service sees the site root and visitor IP, not a visitor identifier, cookies or a referrer. The counter is public and can be inflated. A blocked first request can leave a visit uncounted.
 
 ## Write a post
 
 Open https://neyfua.github.io/write/ directly the first time on each trusted browser. A successful unlock saves only a `portfolio-editor` flag so the pencil appears beside **Blogs** on future visits. Clear the flag to hide it. Anyone can open the page or reveal the shortcut; only GitHub write access allows publishing.
 
-1. First time only: follow **Create a token** on that page. Choose **Only select repositories → neyfua.github.io** and keep **Contents: Read and write** as the only added permission. Store the token in your password manager. The page keeps it in memory only, so unlock again after a reload.
+1. First time only: [create a GitHub token](https://github.com/settings/personal-access-tokens/new?name=neyfua.github.io%20notes&contents=write). Choose **Only select repositories → neyfua.github.io** and keep **Contents: Read and write** as the only added permission. Store the token in your password manager. The page keeps it in memory only, so unlock again after a reload.
 2. Fill in the title, description and text, add pictures, and press **Publish**. This commits `notes/<title>.md` and the pictures in `docs/media/notes/` to `main`.
    Wait for **Published** before opening the link. The editor checks that both the article and its entry on Blogs are live. If it cannot confirm within two minutes, check the [Pages workflow](https://github.com/neyfua/neyfua.github.io/actions/workflows/pages.yml) instead of resubmitting the saved post.
 3. Run `git pull` before working locally again. Edit or delete a post by changing its file in `notes/`.
