@@ -149,6 +149,7 @@ for (const work of works) {
 
 await page('/work/', 'Work', 'Selected real-time Roblox effects by neyfua.', `
   <h1>Work<span>.</span></h1>
+  ${works.length ? '' : '<p>Nothing here yet.</p>'}
   <div class="archive">${works.map(work => `
     <article>
       ${clip(work)}
@@ -164,8 +165,7 @@ function editorHeading(heading, href, label) {
     ${heading}
     <a hidden href="${href}" aria-label="${label}" title="${label}">
       <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8"/>
-        <path d="m17 3 1-1a2.12 2.12 0 0 1 3 3L11 15l-4 1 1-4 9-9 3 3"/>
+        <path d="${href.includes('?edit=') ? 'M16 4l4 4M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16z' : 'M12 4v16M4 12h16'}"/>
       </svg>
     </a>
   </div>`;
@@ -217,6 +217,7 @@ await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', 
   </section>`);
 
 const homepage = (await Bun.file('home.html').text())
+  .replace('{{visibility}}', works.length ? '' : ' hidden')
   .replace('{{heading}}', editorHeading('<h1>VFX Artist<span>.</span></h1>', '/write/work/', 'Add featured work'))
   .replace('{{total}}', String(works.length).padStart(2, '0'))
   .replace('{{clips}}', () => works.map((work, index) => clip(work, index > 0)).join('\n'))
@@ -228,4 +229,4 @@ const homepage = (await Bun.file('home.html').text())
       <a class="action" href="/work/${work.id}/">View breakdown →</a>
     </article>`).join(''))
   .replace('{{notes}}', () => notes.length ? `<section class="section"><h2>Latest blogs</h2>${list}</section>` : '');
-await page('/', 'Home', 'Real-time Roblox VFX by neyfua. Watch Ice Wings and Lotus and inspect individual frames.', homepage, 'gallery');
+await page('/', 'Home', 'Real-time Roblox VFX by neyfua.', homepage, works.length ? 'gallery' : undefined);

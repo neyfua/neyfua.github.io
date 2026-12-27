@@ -64,7 +64,7 @@ a, button {
 :is(a, button):hover { color: var(--iris); }
 :focus-visible { outline: 2px solid var(--iris); outline-offset: 4px; }
 svg { width: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.6; }
-header, nav, .switcher, .label { display: flex; align-items: center; }
+header, nav, .switcher:not([hidden]), .label { display: flex; align-items: center; }
 header {
   min-height: clamp(4.25rem, 7vw, 5.75rem);
   flex-wrap: wrap;
@@ -85,7 +85,7 @@ nav { margin-left: auto; gap: clamp(.625rem, 3.6vw, 2.75rem); font-size: clamp(.
 nav a { min-width: 44px; justify-content: center; gap: .3rem; }
 nav svg { color: var(--accent); }
 
-#work { display: grid; gap: 1.75rem; scroll-margin-top: 2rem; }
+#work:where(:not([hidden])) { display: grid; gap: 1.75rem; scroll-margin-top: 2rem; }
 .screen, video { width: 100%; aspect-ratio: 16/10; border-radius: 4px; }
 .screen { position: relative; background: var(--surface); }
 .screen, .details [aria-live] { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -206,11 +206,9 @@ nav [aria-current], .action, .slow, [aria-pressed=true] strong { color: var(--ac
   justify-content: center;
   width: 46px;
   height: 46px;
-  border: 1px solid var(--control);
-  border-radius: 8px;
   color: var(--accent);
 }
-.editor-heading a:hover { color: var(--iris); border-color: currentColor; }
+.editor-heading a:hover { color: var(--iris); }
 .editor-heading svg { width: 22px; }
 .about h3 { margin: 0 0 1rem; font-size: clamp(1.6rem, 2.2vw, 2rem); font-weight: 550; letter-spacing: -.04em; }
 :is(.about p, dd, .essay :is(p, li)) a { display: inline; color: var(--accent); text-decoration: underline; text-underline-offset: .25rem; }

@@ -17,15 +17,16 @@ async function github(path, body, method = body ? 'POST' : 'GET') {
 }
 
 async function attempt(form, label, action) {
-  const button = form.querySelector('button');
-  button.disabled = true;
+  const buttons = form.querySelectorAll('button');
+  if (buttons[0].disabled) return;
+  for (const button of buttons) button.disabled = true;
   status.textContent = label;
   try {
     status.replaceChildren(...await action());
   } catch (error) {
     status.textContent = error.message;
   }
-  button.disabled = false;
+  for (const button of buttons) button.disabled = false;
 }
 
 login.onsubmit = event => {
@@ -78,6 +79,25 @@ if (edit !== null) {
   const media = post.querySelector('.media');
   if (media) media.disabled = media.hidden = true;
   post.querySelector('button').textContent = 'Save changes';
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'slow';
+  remove.textContent = isWork ? 'Delete featured work' : 'Delete blog post';
+  remove.onclick = () => {
+    if (!confirm(`Delete “${original.title}” from the site? Unsaved changes will be lost. Media files will remain public.`)) return;
+    attempt(post, 'Deleting…', async () => {
+      await github(`/contents/${sourcePath(edit)}`, {
+        message: `Delete ${isWork ? 'work' : 'blog'}: ${original.title}`,
+        sha: originalSha,
+        branch: 'main',
+      }, 'DELETE');
+      post.reset();
+      pictures.clear();
+      post.hidden = true;
+      return ['Deleted from GitHub. The page will disappear after the next deployment.'];
+    });
+  };
+  post.append(remove);
 }
 
 async function jpeg(file) {

@@ -50,7 +50,7 @@ switcher.querySelectorAll('button').forEach((button, i) => {
   const step = i === 0 ? -1 : 1;
   button.onclick = () => select((current + step + clips.length) % clips.length, step);
 });
-switcher.hidden = false;
+switcher.hidden = clips.length < 2;
 new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) clips[current].pause();
 }).observe(document.querySelector('.screen'));
