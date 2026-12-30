@@ -27,7 +27,7 @@ Avoid gradient headlines, glowing glass panels, floating navigation pills, unifo
 
 ## Pages and interactions
 
-- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Blogs, About. A short artist introduction leads straight into a large featured video on the left and title, context, platform and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with latest blogs and the shared Spotify footer.
+- **`/` — Home.** Lowercase `neyfua.` wordmark links home. Navigation: Work, Blogs, About. A short artist introduction leads straight into a large featured video on the left and title, context, platform and breakdown link on the right. Let visitors switch featured pieces manually; never auto-rotate. Stack video before details on mobile. Follow with latest blogs.
 - **`/work/` — Archive.** Two or three columns on desktop, one on mobile. Vary scale to emphasize standout work. Use still posters with explicit playback controls. Optional muted hover previews only on hover-capable devices. Play one preview at a time, stop offscreen and respect reduced motion. Reserve media dimensions and avoid fetching every video on page load.
 - **`/work/<slug>/` — Project.** Show the finished effect first. For the strongest pieces, add a frame study with selectable key frames, half-speed replay and short notes explaining choices. For example: anticipation, impact, expansion and dissipation. Use real frame numbers and stages appropriate to each effect.
 - **`/blog/` — Blogs.** The owner’s own posts, newest first: dates, titles and reading times, separated by fine rules. Do not write posts for the owner. The homepage section is hidden while there are none.
@@ -37,7 +37,7 @@ Avoid gradient headlines, glowing glass panels, floating navigation pills, unifo
 
 ## Spotify presence
 
-Use a custom, read-only footer across pages, not a floating player. Show the owner’s listening status, not the visitor’s. Never autoplay music or expose playback controls.
+Use a compact, read-only header widget after the view count across pages, not a floating player. Show the owner’s listening status, not the visitor’s. Never autoplay music or expose playback controls.
 
 | State | Presentation |
 | --- | --- |

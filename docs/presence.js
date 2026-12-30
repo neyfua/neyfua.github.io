@@ -35,7 +35,7 @@ function render(track) {
   link.href = `https://open.spotify.com/track/${encodeURIComponent(track.id)}`;
   cover.hidden = !track.cover;
   if (track.cover) cover.src = track.cover;
-  panel.querySelector('.state').textContent = playing ? 'Listening now' : 'Paused';
+  panel.querySelector('.state').textContent = playing ? 'Playing' : 'Paused';
   panel.querySelector('strong').textContent = track.title;
   panel.querySelector('.artist').textContent = track.artist;
   panel.querySelector('.length').textContent = time(track.duration);
