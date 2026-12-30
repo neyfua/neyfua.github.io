@@ -20,6 +20,20 @@ function time(ms) {
   return `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 }
 
+function playback(data) {
+  if (data?.status === 'idle') return { status: 'idle' };
+  const { status, id, title, artist, cover, duration, progress, checked } = data;
+  if ((status !== 'playing' && status !== 'paused') ||
+      typeof id !== 'string' || !/^[a-zA-Z0-9]{1,64}$/.test(id) ||
+      typeof title !== 'string' || title.length > 1024 ||
+      typeof artist !== 'string' || artist.length > 2048 ||
+      !Number.isSafeInteger(duration) || duration <= 0 ||
+      !Number.isSafeInteger(progress) || progress < 0 ||
+      !Number.isSafeInteger(checked) || checked <= 0) throw new Error('Invalid playback');
+  const artwork = typeof cover === 'string' && /^https:\/\/i\.scdn\.co\/image\/[a-zA-Z0-9]{1,128}$/.test(cover);
+  return { status, id, title, artist, cover: artwork ? cover : undefined, duration, progress, checked };
+}
+
 function render(track) {
   clearInterval(clock);
   const playing = track.status === 'playing';
@@ -30,7 +44,7 @@ function render(track) {
   panel.dataset.status = track.status;
   panel.querySelector('.state').textContent = playing ? 'Playing' : 'Paused';
   link.href = `https://open.spotify.com/track/${encodeURIComponent(track.id)}`;
-  const imageId = /^https:\/\/i\.scdn\.co\/image\/([a-zA-Z0-9]+)$/.exec(track.cover)?.[1];
+  const imageId = track.cover?.slice('https://i.scdn.co/image/'.length);
   cover.hidden = !imageId;
   if (imageId) cover.src = `https://i.scdn.co/image/${encodeURIComponent(imageId)}`;
   else cover.removeAttribute('src');
@@ -51,8 +65,9 @@ function render(track) {
 // Carry only the latest playback state across same-tab navigations.
 function restorePlayback() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem('spotify-now'));
-    if (saved && Date.now() - saved.at < 30000) render(saved.track);
+    const cached = sessionStorage.getItem('spotify-now');
+    const saved = cached && JSON.parse(decodeURIComponent(cached));
+    if (saved && Date.now() - saved.at < 30000) render(playback(saved.track));
     else panel.hidden = true;
   } catch { /* Live updates still work without session storage. */ }
 }
@@ -60,7 +75,7 @@ function restorePlayback() {
 function savePlayback(track) {
   try {
     if (panel.hidden) sessionStorage.removeItem('spotify-now');
-    else sessionStorage.setItem('spotify-now', JSON.stringify({ at: Date.now(), track }));
+    else sessionStorage.setItem('spotify-now', encodeURIComponent(JSON.stringify({ at: Date.now(), track })));
   } catch { /* Storage is optional. */ }
 }
 
@@ -75,7 +90,7 @@ async function watch() {
         signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]), referrerPolicy: 'no-referrer',
       });
       if (!response.ok) throw new Error('Presence unavailable');
-      const track = await response.json();
+      const track = playback(await response.json());
       if (signal.aborted) return;
       render(track);
       savePlayback(track);
