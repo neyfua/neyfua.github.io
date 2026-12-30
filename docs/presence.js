@@ -30,8 +30,10 @@ function render(track) {
   panel.dataset.status = track.status;
   panel.querySelector('.state').textContent = playing ? 'Playing' : 'Paused';
   link.href = `https://open.spotify.com/track/${encodeURIComponent(track.id)}`;
-  cover.hidden = !track.cover;
-  if (track.cover) cover.src = track.cover;
+  const imageId = /^https:\/\/i\.scdn\.co\/image\/([a-zA-Z0-9]+)$/.exec(track.cover)?.[1];
+  cover.hidden = !imageId;
+  if (imageId) cover.src = `https://i.scdn.co/image/${imageId}`;
+  else cover.removeAttribute('src');
   panel.querySelector('strong').textContent = track.title;
   panel.querySelector('.artist').textContent = track.artist;
   panel.querySelector('.length').textContent = time(track.duration);
