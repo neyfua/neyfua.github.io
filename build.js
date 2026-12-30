@@ -212,7 +212,7 @@ await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', 
       <p>I make slop VFX in Roblox. Check out <a href="/work/">my work</a>. Outside of that, I love contributing to open source projects, and I’m also a Daniel Caesar listener.</p>
       <p>I use <a href="https://www.opensuse.org/">openSUSE</a> as my main Linux distribution, <a href="https://github.com/rustudio-org/rustudio/">rustudio</a> for Roblox development and <a href="https://claude.ai/">Claude</a> for making VFX.</p>
       <p>Love my work? Support me on <a href="https://ko-fi.com/neyfua">Ko-fi ↗</a></p>
-      <p>Looking for a commission? Contact me on <a href="${discord}">Discord ↗</a></p>
+      <p>Looking for a commission? All my VFX are AI-generated. Please only DM me on <a href="${discord}">Discord ↗</a> if you’re completely comfortable using AI-generated effects in your game.</p>
     </div>
     <img src="/media/neyfua-pfp.jpg" width="720" height="735" alt="">
   </section>`);
