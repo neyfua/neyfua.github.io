@@ -78,6 +78,8 @@ async function page(path, title, description, body, script) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; img-src 'self' https://i.scdn.co; media-src 'self'${script === 'write' ? ' blob:' : ''}; connect-src 'self' https://hitscounter.dev${endpoint ? ` ${Bun.escapeHTML(endpoint)}` : ''}${script === 'write' ? ' https://api.github.com' : ''}">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${Bun.escapeHTML(description)}">
   ${script === 'write' ? '<meta name="robots" content="noindex">' : ''}
@@ -113,6 +115,7 @@ const notes = [];
 for await (const file of new Bun.Glob('notes/*.md').scan()) {
   const [, meta, body] = (await Bun.file(file).text()).match(/^---\n(.*?)\n---\n(.*)$/s) ?? assert.fail(`${file} has no front matter`);
   const { title, description, date, updated = 0 } = Bun.YAML.parse(meta);
+  assert.match(date, /^\d{4}-\d{2}-\d{2}(?:T|$)/);
   assert(Number.isSafeInteger(updated));
   const slug = file.slice(6, -3);
   assert.match(slug, /^[a-z0-9-]+$/);
@@ -123,6 +126,13 @@ const stamp = ({ date }) => {
   const day = date.slice(0, 10);
   return `<time datetime="${day}">${new Date(day).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })}</time>`;
 };
+const postLinks = new HTMLRewriter().on('a[href]', {
+  element(link) {
+    const url = URL.parse(link.getAttribute('href'), 'https://neyfua.github.io');
+    if (!url || !['https:', 'http:', 'mailto:'].includes(url.protocol)) link.removeAttribute('href');
+  },
+});
+
 for (const note of notes) {
   await page(note.url, note.title, note.description, `
     <article class="essay" ${note.marker}>
@@ -130,7 +140,7 @@ for (const note of notes) {
       ${editorHeading(`<h1>${Bun.escapeHTML(note.title)}</h1>`, `/write/?edit=${note.slug}`, 'Edit blog post')}
       <p class="meta">${stamp(note)} · ${note.minutes} min read ${counter(true)}</p>
       <p class="lead">${Bun.escapeHTML(note.description)}</p>
-      ${Bun.markdown.html(note.body)}
+      ${postLinks.transform(Bun.markdown.html(note.body, { noHtmlBlocks: true, noHtmlSpans: true }))}
     </article>`);
 }
 
@@ -188,9 +198,9 @@ for (const work of [false, true]) {
   const heading = work ? 'New work' : 'Write';
   await page(work ? '/write/work/' : '/write/', heading, work ? 'Add featured work.' : 'Write a blog.', `
   <h1>${heading}<span>.</span></h1>
-  <form class="compose">
+  <form class="compose" method="post" hidden>
     <input type="text" name="username" value="neyfua" autocomplete="username" hidden>
-    <label>GitHub token <input type="password" name="token" autocomplete="current-password" required></label>
+    <label>GitHub token <input type="password" id="token" autocomplete="current-password" required></label>
     <button class="slow">Unlock</button>
   </form>
   <form class="compose" hidden>
@@ -213,7 +223,7 @@ for (const work of [false, true]) {
     `}
     <button class="slow">Publish</button>
   </form>
-  <p id="status" role="status"></p>`, 'write');
+  <p id="status" role="status">Open the editor in its own tab with JavaScript enabled.</p>`, 'write');
 }
 await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', `
   <h1>About<span>.</span></h1>

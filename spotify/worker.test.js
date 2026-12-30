@@ -1,5 +1,5 @@
 import { test, expect, afterEach, spyOn } from 'bun:test';
-import { Player, publicTrack } from './worker.js';
+import worker, { Player, publicTrack } from './worker.js';
 
 const item = { id: 'abc', name: 'Example', duration_ms: 20000, artists: [{name: 'A'}, {name: 'B'}],
   album: { images: [{ url: 'https://i.scdn.co/image/cover' }] } };
@@ -13,26 +13,58 @@ test('only catalog music and public display fields leave the worker', () => {
   expect(publicTrack(playing)).toEqual({status: 'playing', title: 'Example', artist: 'A, B', duration: 20000,
     progress: 3000, id: 'abc', cover: 'https://i.scdn.co/image/cover', checked: expect.any(Number)});
   expect(publicTrack({...playing, is_playing: false}).status).toBe('paused');
+  const other = { ...item, album: { images: [{ url: 'https://other.test/cover' }] } };
+  expect(publicTrack({...playing, item: other}).cover).toBeUndefined();
 });
 
 const now = new Request('https://worker.test/now');
 function player() {
   const store = new Map([['token', {access: 'expired', refresh: 'old', expires: Date.now() + 60000}]]);
-  const storage = { get: key => store.get(key), put: (key, value) => store.set(key, value), delete: key => store.delete(key) };
+  const storage = { get: key => store.get(key), put: (key, value) => store.set(key, value),
+    delete: key => store.delete(key), deleteAll: () => store.clear() };
   return new Player({storage}, {});
 }
 let upstream;
 afterEach(() => upstream?.mockRestore());
 
+function edge(owner, allowed = true) {
+  const env = {
+    PLAYER: { getByName: () => owner },
+    OWNER_LIMIT: { limit: () => ({success: allowed}) },
+    PUBLIC_LIMIT: { limit: () => ({success: allowed}) },
+  };
+  return request => worker.fetch(request, env);
+}
+
+test('the edge rejects foreign browser origins, oversized forms and throttled traffic', async () => {
+  const handle = edge(player());
+  const origin = new URL(now.url).origin;
+  expect((await handle(new Request(now.url, {headers: {Origin: 'https://other.test'}}))).status).toBe(403);
+  const oversized = new Request(`${origin}/connect`, {method: 'POST', headers: {
+    Origin: origin, 'Content-Length': '5000', 'Content-Type': 'application/x-www-form-urlencoded',
+  }, body: 'a'.repeat(5000)});
+  expect((await handle(oversized)).status).toBe(413);
+  const limited = edge(player(), false);
+  for (const request of [now, new Request(`${origin}/connect`)]) {
+    const response = await limited(request);
+    expect(response.status).toBe(429);
+    expect(response.headers.get('Retry-After')).toBe('60');
+  }
+});
+
 test('owner form preserves its origin and rejects foreign origins and wrong keys', async () => {
   const owner = player();
   owner.env.OWNER_KEY = 'test-key';
   const url = new URL('/connect', now.url);
-  const form = await owner.fetch(new Request(url));
+  const handle = edge(owner);
+  const form = await handle(new Request(url));
   expect(form.headers.get('Referrer-Policy')).toBe('same-origin');
-  const submit = (origin, key) => owner.fetch(new Request(url, {
-    method: 'POST', headers: {Origin: origin}, body: new URLSearchParams({key, action: 'connect'}),
-  }));
+  const submit = (origin, key) => {
+    const body = new URLSearchParams({key, action: 'connect'}).toString();
+    return handle(new Request(url, {method: 'POST', body, headers: {
+      Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': String(body.length),
+    }}));
+  };
   for (const origin of ['null', 'https://other.test']) {
     expect((await submit(origin, 'test-key')).status).toBe(403);
   }
@@ -40,6 +72,33 @@ test('owner form preserves its origin and rejects foreign origins and wrong keys
   const response = await submit(url.origin, 'test-key');
   expect(response.status).toBe(303);
   expect(new URL(response.headers.get('Location')).origin).toBe('https://accounts.spotify.com');
+});
+
+test('OAuth state is single-use and disconnect wins over an in-flight exchange', async () => {
+  const owner = player();
+  owner.env.OWNER_KEY = 'test-key';
+  owner.storage.put('login', {state: 'test-state', expires: Date.now() + 60000});
+  const callback = new Request('https://worker.test/callback?code=example&state=test-state', {
+    headers: { Cookie: '__Host-state=test-state' },
+  });
+  const started = Promise.withResolvers();
+  const reply = Promise.withResolvers();
+  upstream = spyOn(globalThis, 'fetch').mockImplementationOnce(() => {
+    started.resolve();
+    return reply.promise;
+  });
+  const authorization = owner.fetch(callback);
+  await started.promise;
+  const disconnect = owner.fetch(new Request('https://worker.test/connect', {
+    method: 'POST', body: new URLSearchParams({action: 'disconnect', key: 'test-key'}),
+  }));
+  await Bun.sleep(0);
+  reply.resolve(Response.json({access_token: 'new', refresh_token: 'replacement', expires_in: 3600}));
+  expect((await authorization).status).toBe(200);
+  expect((await disconnect).status).toBe(200);
+  expect(owner.storage.get('token')).toBeUndefined();
+  expect((await owner.fetch(callback)).status).toBe(403);
+  expect(upstream).toHaveBeenCalledTimes(1);
 });
 
 test('two visitors share a single refresh after 401 and persist the replacement token', async () => {

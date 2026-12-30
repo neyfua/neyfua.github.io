@@ -8,6 +8,7 @@ async function github(path, body, method = body ? 'POST' : 'GET') {
   const response = await fetch(repo + path, {
     method,
     cache: 'no-store',
+    redirect: 'error',
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
     body: body && JSON.stringify(body),
   });
@@ -25,6 +26,7 @@ async function attempt(form, label, action) {
     status.replaceChildren(...await action());
   } catch (error) {
     status.textContent = error.message;
+    if (form === login) token = undefined;
   }
   for (const button of buttons) button.disabled = false;
 }
@@ -33,6 +35,7 @@ login.onsubmit = event => {
   event.preventDefault();
   attempt(login, 'Checking…', async () => {
     token = login.token.value.trim();
+    login.token.value = '';
     const { permissions } = await github('');
     if (!permissions?.push) throw new Error('This account cannot publish here.');
     if (edit !== null) {
@@ -265,6 +268,11 @@ post.onsubmit = event => {
     }
   });
 };
+
+if (window.top === window.self) {
+  status.textContent = '';
+  login.hidden = false;
+}
 
 window.onbeforeunload = event => {
   if (original) {

@@ -4,13 +4,32 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
 };
-const publicHeaders = { ...headers, 'Access-Control-Allow-Origin': 'https://neyfua.github.io' };
+const site = 'https://neyfua.github.io';
+const publicHeaders = { ...headers, 'Access-Control-Allow-Origin': site };
 const message = (text, status = 200) => new Response(text, { status, headers });
 
 export default {
-  fetch(request, env) {
-    const path = new URL(request.url).pathname;
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.protocol !== 'https:') return message('HTTPS required', 403);
+    const path = url.pathname;
     if (!['/connect', '/callback', '/now'].includes(path)) return message('Not found', 404);
+    const origin = request.headers.get('Origin');
+    if (path === '/now' && origin && origin !== site && origin !== url.origin) return message('Forbidden', 403);
+    if (path === '/connect' && request.method === 'POST') {
+      if (origin !== url.origin) return message('Forbidden', 403);
+      if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/x-www-form-urlencoded') {
+        return message('Expected form data', 415);
+      }
+      const length = Number(request.headers.get('Content-Length'));
+      if (!(length > 0 && length <= 4096)) return message('Invalid form size', 413);
+    } else if (request.method !== 'GET') return message('Method not allowed', 405);
+
+    const limiter = path === '/now' ? env.PUBLIC_LIMIT : env.OWNER_LIMIT;
+    const { success } = await limiter.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' });
+    if (!success) return new Response('Too many requests', {
+      status: 429, headers: { ...headers, 'Retry-After': '60' },
+    });
     return env.PLAYER.getByName('owner').fetch(request);
   },
 };
@@ -35,7 +54,7 @@ export class Player {
         { headers: { ...headers, 'Referrer-Policy': 'same-origin', 'Content-Type': 'text/html; charset=utf-8' } });
     }
     if (url.pathname === '/connect' && request.method === 'POST') {
-      if (!this.env.OWNER_KEY || request.headers.get('Origin') !== url.origin) return message('Forbidden', 403);
+      if (!this.env.OWNER_KEY) return message('Forbidden', 403);
       const form = new URLSearchParams(await request.text());
       if (form.get('key') !== this.env.OWNER_KEY) return message('Forbidden', 403);
       if (this.pending) await this.pending;
@@ -44,6 +63,7 @@ export class Player {
         this.snapshot = null;
         return message('Disconnected. You can also revoke access at https://www.spotify.com/account/apps/');
       }
+      if (form.get('action') !== 'connect') return message('Unknown action', 400);
       const state = crypto.randomUUID();
       await this.storage.put('login', { state, expires: Date.now() + 600000 });
       const params = new URLSearchParams({ client_id: this.env.SPOTIFY_CLIENT_ID,
@@ -52,20 +72,25 @@ export class Player {
         Location: `https://accounts.spotify.com/authorize?${params}`,
         'Set-Cookie': `__Host-state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600` } });
     }
-    if (request.method !== 'GET') return message('Method not allowed', 405);
     if (url.pathname === '/callback') {
+      if (this.pending) await this.pending;
       const login = await this.storage.get('login');
       const code = url.searchParams.get('code');
       if (!login || login.expires <= Date.now() || !code || login.state !== url.searchParams.get('state') ||
-          !request.headers.get('Cookie')?.split('; ').includes(`__Host-state=${login.state}`)) {
+          !request.headers.get('Cookie')?.split('; ').includes(`__Host-state=${login.state}`) ||
+          !await this.storage.delete('login')) {
         return message('Login cancelled or expired. Start again at /connect.', 403);
       }
-      await this.storage.delete('login');
-      if (this.pending) await this.pending;
-      const token = await this.exchange({ grant_type: 'authorization_code', code, redirect_uri: url.origin + '/callback' });
+      // Serialize code redemption with refresh and disconnect so a late token cannot restore access.
+      this.pending = this.exchange({ grant_type: 'authorization_code', code, redirect_uri: url.origin + '/callback' })
+        .catch(() => null).finally(() => { this.pending = null; });
+      const token = await this.pending;
       if (!token) return message('Authorization failed. Start again at /connect.', 502);
+      this.snapshot = null;
       this.nextCheck = 0;
-      return message('Connected. Use /connect to disconnect or renew authorization.');
+      return new Response('Connected. Use /connect to disconnect or renew authorization.', {
+        headers: { ...headers, 'Set-Cookie': '__Host-state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' },
+      });
     }
     // Plain /now reads immediately. A matching cursor waits for a change or periodic resync.
     const previous = this.snapshot;
@@ -98,7 +123,7 @@ export class Player {
   async exchange(fields) {
     const credentials = `${this.env.SPOTIFY_CLIENT_ID}:${this.env.SPOTIFY_CLIENT_SECRET}`;
     const response = await fetch('https://accounts.spotify.com/api/token', {
-      method: 'POST', headers: { Authorization: `Basic ${btoa(credentials)}` },
+      method: 'POST', redirect: 'error', headers: { Authorization: `Basic ${btoa(credentials)}` },
       body: new URLSearchParams(fields), signal: AbortSignal.timeout(5000),
     });
     const data = await response.json();
@@ -131,7 +156,7 @@ export class Player {
       }
       const started = Date.now();
       const response = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
-        headers: { Authorization: `Bearer ${token.access}` }, signal: AbortSignal.timeout(5000),
+        redirect: 'error', headers: { Authorization: `Bearer ${token.access}` }, signal: AbortSignal.timeout(5000),
       });
       if (response.status === 401 && !attempt) continue;
       if (!response.ok) return this.backoff(response);
@@ -148,10 +173,11 @@ export function publicTrack(data) {
   if (data?.currently_playing_type !== 'track' || !song?.id || song.is_local || song.is_playable === false) {
     return { status: 'idle' };
   }
+  const cover = song.album.images.at(-1)?.url;
   return {
     status: data.is_playing ? 'playing' : 'paused', title: song.name,
     artist: song.artists.map(artist => artist.name).join(', '),
-    cover: song.album.images.at(-1)?.url, id: song.id,
+    cover: cover?.startsWith('https://i.scdn.co/image/') ? cover : undefined, id: song.id,
     duration: song.duration_ms, progress: data.progress_ms ?? 0, checked: Date.now(),
   };
 }
