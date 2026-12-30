@@ -26,7 +26,7 @@ Unlock `/write/work/` with the same repository token as the blog editor. Either 
 
 On Home, use the pencil beside a featured title to edit its details. Unlock, change the fields and choose **Save changes**. The URL, video, cover, frame study and display order stay the same.
 
-Enter the title, description and platform, select a cover and a playable MP4 or WebM up to 50 MiB, and optionally include a breakdown and inspiration credit. The original video (including audio and metadata) becomes public. Publish adds the newest piece first on Home and Work, with its own detail page. Pull before editing locally; metadata lives in `works/` and media in `docs/media/`.
+Enter the title, description and platform, select a cover and a playable MP4 or WebM up to 50 MiB, and optionally include a breakdown and inspiration credit. Each new piece appears last on Home and Work, with its own detail page. Pull before editing locally; metadata lives in `works/` and media in `docs/media/`.
 
 ## Write a post
 

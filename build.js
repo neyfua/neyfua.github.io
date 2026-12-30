@@ -45,7 +45,7 @@ for await (const file of new Bun.Glob('works/*.json').scan()) {
   if (work.inspiration) assert.equal(new URL(work.inspiration.url).protocol, 'https:');
   works.push({ ...work, id, frames: studies.get(id) ?? [] });
 }
-works.sort((a, b) => b.created - a.created);
+works.sort((a, b) => a.created - b.created);
 
 const discord = 'https://discord.com/users/461151815111671809';
 const github = 'https://github.com/neyfua';
