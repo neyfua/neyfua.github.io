@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 
 const studies = new Map([
+  ['origami', [
+      [468, 'Pleats', 'Two rows of pointed folds open like a book. The narrow gap between them keeps the two halves distinct.'],
+      [888, 'Screens', 'Black frames hold the paper upright around the figure. The lines on the ground trace the corners of the enclosure.'],
+      [1068, 'Impact', 'Long spikes lean away from an empty center. Small red tips pick out the inner edge of the ring.'],
+      [1848, 'Stag', 'The scene goes dark. Orange lights at the ends of the antlers draw the eye up from the white folds at the feet.'],
+      [2928, 'Takeoff', 'The wings spread above a bright arc. Their dark tips echo the points still sticking out of the ground on the left.'],
+      [4188, 'Fan', 'A single red stripe connects the pleats. Follow it around the rim to see how far the fan opens.'],
+      [4908, 'Shell', 'The screens now close around the airborne figure. A thin circle expands well beyond the black frame.'],
+      [4968, 'Breakaway', 'A second later, the panels turn edge-on as they fly apart. White scraps linger where the shell held together.'],
+  ]],
   ['lotus', [
       [248, 'Orbit', 'Golden trails connect the moving orbs. Their paths overlap at the center.'],
       [368, 'Outline', 'A violet outline briefly sketches the flower before the solid petals appear.'],
