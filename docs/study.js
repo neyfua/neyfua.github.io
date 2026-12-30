@@ -26,7 +26,9 @@ replay.hidden = false;
 replay.onclick = () => {
   clip.currentTime = 0;
   clip.playbackRate = 0.5;
-  clip.play();
+  clip.play().catch(() => {
+    if (clip.paused) clip.playbackRate = 1;
+  });
   clip.scrollIntoView({ block: 'nearest' });
 };
 new IntersectionObserver(([entry]) => {

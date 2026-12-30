@@ -33,7 +33,7 @@ async function attempt(form, label, action) {
 
 login.onsubmit = event => {
   event.preventDefault();
-  attempt(login, 'Checking…', async () => {
+  void attempt(login, 'Checking…', async () => {
     token = login.token.value.trim();
     login.token.value = '';
     const { permissions } = await github('');
@@ -88,7 +88,7 @@ if (edit !== null) {
   remove.textContent = isWork ? 'Delete featured work' : 'Delete blog post';
   remove.onclick = () => {
     if (!confirm(`Delete “${original.title}” from the site? Unsaved changes will be lost. Media files will remain public.`)) return;
-    attempt(post, 'Deleting…', async () => {
+    void attempt(post, 'Deleting…', async () => {
       await github(`/contents/${sourcePath(edit)}`, {
         message: `Delete ${isWork ? 'work' : 'blog'}: ${original.title}`,
         sha: originalSha,
@@ -218,7 +218,7 @@ async function workFiles(slug, metadata) {
 
 post.onsubmit = event => {
   event.preventDefault();
-  attempt(post, 'Publishing…', async () => {
+  void attempt(post, 'Publishing…', async () => {
     const title = post.title.value.trim();
     const body = post.body?.value.trim();
     const slug = edit ?? title.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')

@@ -76,6 +76,6 @@ document.addEventListener('visibilitychange', () => {
   connection?.abort();
   clearTimeout(poll);
   clearInterval(clock);
-  if (!document.hidden) watch();
+  if (!document.hidden) void watch();
 });
-if (!document.hidden) watch();
+if (!document.hidden) void watch();
