@@ -275,7 +275,7 @@ nav [aria-current], .action, .slow, [aria-pressed=true] strong { color: var(--ac
 .state { color: var(--accent); font: var(--mono); font-size: .6875rem; }
 .brand { grid-area: 1 / 3; justify-self: center; width: 5rem; height: auto; }
 .timeline { grid-area: 2 / 3; display: flex; flex-wrap: wrap; justify-content: space-between; font-variant-numeric: tabular-nums; }
-progress { width: 100%; height: 4px; margin: .25rem 0 .125rem; accent-color: var(--accent); }
+progress { width: 100%; height: 4px; margin: .25rem 0 .125rem; accent-color: #31748f; }
 @media (max-width: 53rem) {
   #presence { order: 1; flex-basis: 100%; margin-bottom: .625rem; }
   .track { max-width: 21rem; }
