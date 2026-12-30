@@ -62,3 +62,16 @@ test('respect Retry-After without displaying stale music', async () => {
   expect(upstream).toHaveBeenCalledTimes(1);
   expect(owner.nextCheck).toBeGreaterThan(Date.now() + 170000);
 });
+
+test('a skip reaches both waiting viewers on the next shared Spotify check', async () => {
+  const owner = player();
+  upstream = spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json(playing))
+    .mockResolvedValueOnce(Response.json({...playing, item: {...item, id: 'next'}}));
+  const first = await (await owner.fetch(now)).json();
+  const watch = () => owner.fetch(new Request(`${now.url}?since=${first.checked}`)).then(r => r.json());
+  const viewers = [watch(), watch()];
+  expect(upstream).toHaveBeenCalledTimes(1);
+  for (const track of await Promise.all(viewers)) expect(track.id).toBe('next');
+  expect(upstream).toHaveBeenCalledTimes(2);
+}, 3000);

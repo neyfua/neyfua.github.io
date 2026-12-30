@@ -67,6 +67,25 @@ export class Player {
       this.nextCheck = 0;
       return message('Connected. Use /connect to disconnect or renew authorization.');
     }
+    // Plain /now reads immediately. A matching cursor waits for a change or periodic resync.
+    const previous = this.snapshot;
+    const wait = previous && url.searchParams.get('since') === String(previous.checked ?? 'idle');
+    const deadline = Date.now() + 20000;
+    while (!request.signal.aborted) {
+      await this.refresh();
+      const current = this.snapshot;
+      if (!wait || !current || Date.now() >= deadline ||
+          current.status !== previous.status || current.id !== previous.id) break;
+      if (current.status !== 'idle') {
+        const elapsed = current.status === 'playing' ? current.checked - previous.checked : 0;
+        if (Math.abs(current.progress - previous.progress - elapsed) > 1000) break;
+      }
+      await new Promise(resolve => setTimeout(resolve, this.nextCheck - Date.now()));
+    }
+    return Response.json(this.snapshot ?? null, { headers: publicHeaders, status: this.snapshot ? 200 : 503 });
+  }
+
+  async refresh() {
     if (Date.now() >= this.nextCheck) {
       this.pending ??= this.update().catch(() => {
         this.snapshot = null;
@@ -74,7 +93,6 @@ export class Player {
       }).finally(() => { this.pending = null; });
       await this.pending;
     }
-    return Response.json(this.snapshot ?? null, { headers: publicHeaders, status: this.snapshot ? 200 : 503 });
   }
 
   async exchange(fields) {
@@ -111,6 +129,7 @@ export class Player {
         token = await this.exchange({ grant_type: 'refresh_token', refresh_token: token.refresh });
         if (!token) return;
       }
+      const started = Date.now();
       const response = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
         headers: { Authorization: `Bearer ${token.access}` }, signal: AbortSignal.timeout(5000),
       });
@@ -118,7 +137,7 @@ export class Player {
       if (!response.ok) return this.backoff(response);
       const data = response.status === 204 ? null : await response.json();
       this.snapshot = publicTrack(data);
-      this.nextCheck = Date.now() + 20000;
+      this.nextCheck = started + 1000;
       return;
     }
   }

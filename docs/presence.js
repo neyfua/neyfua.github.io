@@ -50,26 +50,34 @@ function render(track) {
   panel.hidden = false;
 }
 
-let fetching = false;
-async function refresh() {
-  if (fetching) return;
-  fetching = true;
+let connection;
+async function watch() {
+  connection = new AbortController();
+  const { signal } = connection;
+  const url = new URL(endpoint);
   try {
-    const response = await fetch(endpoint, { signal: AbortSignal.timeout(12000), referrerPolicy: 'no-referrer' });
-    if (!response.ok) throw new Error('Presence unavailable');
-    const track = await response.json();
-    if (!document.hidden) render(track);
+    while (!signal.aborted) {
+      const response = await fetch(url, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]), referrerPolicy: 'no-referrer',
+      });
+      if (!response.ok) throw new Error('Presence unavailable');
+      const track = await response.json();
+      if (signal.aborted) return;
+      render(track);
+      url.searchParams.set('since', track.checked ?? 'idle');
+    }
   } catch {
+    if (signal.aborted) return;
     clearInterval(clock);
     panel.hidden = true;
+    poll = setTimeout(watch, 60000);
   }
-  fetching = false;
-  if (!document.hidden) poll = setTimeout(refresh, panel.hidden ? 60000 : 20000);
 }
 
 document.addEventListener('visibilitychange', () => {
+  connection?.abort();
   clearTimeout(poll);
   clearInterval(clock);
-  if (!document.hidden) refresh();
+  if (!document.hidden) watch();
 });
-if (!document.hidden) refresh();
+if (!document.hidden) watch();
