@@ -34,7 +34,9 @@ function playback(data) {
   return { status, id, title, artist, cover: artwork ? cover : undefined, duration, progress, checked };
 }
 
-function render(track) {
+let currentPlayback;
+function render(track, at = Date.now()) {
+  currentPlayback = { at, track };
   clearInterval(clock);
   const playing = track.status === 'playing';
   if (!playing && track.status !== 'paused') {
@@ -65,19 +67,19 @@ function render(track) {
 // Carry only the latest playback state across same-tab navigations.
 function restorePlayback() {
   try {
-    const cached = sessionStorage.getItem('spotify-now');
-    const saved = cached && JSON.parse(decodeURIComponent(cached));
-    if (saved && Date.now() - saved.at < 30000) render(playback(saved.track));
+    const saved = JSON.parse(sessionStorage.getItem('spotify-now'));
+    sessionStorage.removeItem('spotify-now');
+    if (saved && Date.now() - saved.at < 30000) render(playback(saved.track), saved.at);
     else panel.hidden = true;
   } catch { /* Live updates still work without session storage. */ }
 }
 
-function savePlayback(track) {
+window.addEventListener('pagehide', () => {
   try {
     if (panel.hidden) sessionStorage.removeItem('spotify-now');
-    else sessionStorage.setItem('spotify-now', encodeURIComponent(JSON.stringify({ at: Date.now(), track })));
+    else sessionStorage.setItem('spotify-now', JSON.stringify(currentPlayback));
   } catch { /* Storage is optional. */ }
-}
+});
 
 let connection;
 async function watch() {
@@ -93,14 +95,12 @@ async function watch() {
       const track = playback(await response.json());
       if (signal.aborted) return;
       render(track);
-      savePlayback(track);
       url.searchParams.set('since', track.checked ?? 'idle');
     }
   } catch {
     if (signal.aborted) return;
     clearInterval(clock);
     panel.hidden = true;
-    savePlayback();
     poll = setTimeout(watch, 60000);
   }
 }
