@@ -44,6 +44,7 @@ if (location.origin === 'https://neyfua.github.io') {
   }
 
   document.querySelectorAll('.views').forEach(loadCounter);
+  document.addEventListener('pagechange', () => document.querySelectorAll('.views').forEach(loadCounter));
   window.addEventListener('pageshow', event => {
     if (event.persisted) document.querySelectorAll('.notes .views').forEach(loadCounter);
   });

@@ -68,6 +68,10 @@ const counter = (post = false) => `<span class="views" role="img" ${post ? 'aria
   <span>${post ? '—' : ''}</span>
 </span>`;
 
+const publicScripts = (await Promise.all(['pencil', 'gallery', 'archive', 'study', 'navigation'].map(
+  async name => `<script defer src="${await asset(`${name}.js`)}"></script>`,
+))).join('\n  ');
+
 async function page(path, title, description, body, script) {
   const nav = [['work', 'Work'], ['blog', 'Blogs'], ['about', 'About']].map(([dir, label]) => {
     const href = `/${dir}/`;
@@ -88,8 +92,7 @@ async function page(path, title, description, body, script) {
   <link rel="icon" href="${await asset('icon.png')}" type="image/png">
   <script defer blocking="render" src="${await asset('views.js')}"${script === 'write' ? ' data-read-only' : ''}></script>
   ${endpoint ? `<script defer blocking="render" src="${await asset('presence.js')}" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
-  ${path === '/' || path.startsWith('/blog/') ? `<script defer src="${await asset('pencil.js')}"></script>` : ''}
-  ${script ? `<script defer src="${await asset(`${script}.js`)}"></script>` : ''}
+  ${script === 'write' ? `<script defer src="${await asset('write.js')}"></script>` : publicScripts}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -99,7 +102,7 @@ async function page(path, title, description, body, script) {
     <div id="presence" hidden></div>
     <nav aria-label="Main">${nav.join(' ')}</nav>
   </header>
-  <main id="main">${body}</main>
+  <main id="main" data-page="${script ?? 'article'}">${body}</main>
   <footer>
     <div class="links"><a href="${discord}">Discord ↗</a><a href="${github}">GitHub ↗</a><a href="${spotify}">Spotify ↗</a><a href="https://x.com/neyfua">X ↗</a><a href="https://ko-fi.com/neyfua">Ko-fi ↗</a></div>
   </footer>

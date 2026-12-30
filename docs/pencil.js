@@ -1,5 +1,3 @@
-const pencils = document.querySelectorAll('.editor-heading a');
-
 function updatePencil() {
   let visible = false;
   try {
@@ -7,8 +5,9 @@ function updatePencil() {
   } catch {
     // Keep shortcuts hidden when storage is blocked.
   }
-  for (const pencil of pencils) pencil.hidden = !visible;
+  for (const pencil of document.querySelectorAll('.editor-heading a')) pencil.hidden = !visible;
 }
 
 window.addEventListener('pageshow', updatePencil);
+document.addEventListener('pagechange', updatePencil);
 window.addEventListener('storage', updatePencil);
