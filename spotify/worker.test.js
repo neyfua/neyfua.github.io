@@ -24,6 +24,24 @@ function player() {
 let upstream;
 afterEach(() => upstream?.mockRestore());
 
+test('owner form preserves its origin and rejects foreign origins and wrong keys', async () => {
+  const owner = player();
+  owner.env.OWNER_KEY = 'test-key';
+  const url = new URL('/connect', now.url);
+  const form = await owner.fetch(new Request(url));
+  expect(form.headers.get('Referrer-Policy')).toBe('same-origin');
+  const submit = (origin, key) => owner.fetch(new Request(url, {
+    method: 'POST', headers: {Origin: origin}, body: new URLSearchParams({key, action: 'connect'}),
+  }));
+  for (const origin of ['null', 'https://other.test']) {
+    expect((await submit(origin, 'test-key')).status).toBe(403);
+  }
+  expect((await submit(url.origin, 'wrong')).status).toBe(403);
+  const response = await submit(url.origin, 'test-key');
+  expect(response.status).toBe(303);
+  expect(new URL(response.headers.get('Location')).origin).toBe('https://accounts.spotify.com');
+});
+
 test('two visitors share a single refresh after 401 and persist the replacement token', async () => {
   const owner = player();
   upstream = spyOn(globalThis, 'fetch')

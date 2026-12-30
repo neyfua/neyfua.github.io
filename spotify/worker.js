@@ -31,7 +31,8 @@ export class Player {
         <form method="post"><label>Owner key <input name="key" type="password" required></label>
         <button name="action" value="connect">Connect Spotify</button>
         <button name="action" value="disconnect">Disconnect and delete tokens</button></form></html>`,
-        { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
+        // no-referrer makes browsers send Origin: null on form POSTs.
+        { headers: { ...headers, 'Referrer-Policy': 'same-origin', 'Content-Type': 'text/html; charset=utf-8' } });
     }
     if (url.pathname === '/connect' && request.method === 'POST') {
       if (!this.env.OWNER_KEY || request.headers.get('Origin') !== url.origin) return message('Forbidden', 403);
