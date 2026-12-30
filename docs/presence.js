@@ -32,7 +32,7 @@ function render(track) {
   link.href = `https://open.spotify.com/track/${encodeURIComponent(track.id)}`;
   const imageId = /^https:\/\/i\.scdn\.co\/image\/([a-zA-Z0-9]+)$/.exec(track.cover)?.[1];
   cover.hidden = !imageId;
-  if (imageId) cover.src = `https://i.scdn.co/image/${imageId}`;
+  if (imageId) cover.src = `https://i.scdn.co/image/${encodeURIComponent(imageId)}`;
   else cover.removeAttribute('src');
   panel.querySelector('strong').textContent = track.title;
   panel.querySelector('.artist').textContent = track.artist;
