@@ -78,11 +78,14 @@ function restorePlayback() {
 }
 
 function rememberPlayback() {
+  if (!currentPlayback || currentPlayback.track.status === 'idle') return;
   try {
-    if (currentPlayback.track.status === 'idle') sessionStorage.removeItem('spotify-now');
-    else sessionStorage.setItem('spotify-now', JSON.stringify(currentPlayback));
+    sessionStorage.setItem('spotify-now', JSON.stringify(currentPlayback));
   } catch { /* Storage is optional. */ }
 }
+// Capture before navigation cancels the live request, including on back/forward.
+window.navigation?.addEventListener('navigate', rememberPlayback);
+window.addEventListener('pagehide', rememberPlayback);
 
 let connection;
 async function watch() {
@@ -98,7 +101,9 @@ async function watch() {
       const track = playback(await response.json());
       if (signal.aborted) return;
       render(track);
-      rememberPlayback();
+      if (track.status === 'idle') {
+        try { sessionStorage.removeItem('spotify-now'); } catch { /* Storage is optional. */ }
+      }
       url.searchParams.set('since', track.checked ?? 'idle');
     }
   } catch {
