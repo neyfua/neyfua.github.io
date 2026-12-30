@@ -14,7 +14,11 @@ async function showViews(views, path, readOnly) {
   if (!response.ok) return;
   const { total_hits: count } = await response.json();
   if (!Number.isSafeInteger(count) || count < 0) return;
+  displayViews(views, path, count);
+  if (path === '/') sessionStorage.setItem('site-views', String(count));
+}
 
+function displayViews(views, path, count) {
   const scope = path === '/' ? 'site' : 'post';
   views.title = `${count.toLocaleString('en-US')} ${scope} ${count === 1 ? 'visitor' : 'visitors'}`;
   views.setAttribute('aria-label', views.title);
@@ -25,13 +29,18 @@ async function showViews(views, path, readOnly) {
 }
 
 if (location.origin === 'https://neyfua.github.io') {
+  try {
+    const count = JSON.parse(sessionStorage.getItem('site-views'));
+    if (Number.isSafeInteger(count) && count >= 0) displayViews(document.querySelector('header .views'), '/', count);
+  } catch { /* Storage may be disabled. */ }
+
   function loadCounter(views) {
     const link = views.closest('.notes a');
     const path = link?.pathname ?? (views.closest('.meta') ? location.pathname.replace(/index\.html$/, '') : '/');
     const readOnly = readOnlyViews || Boolean(link);
     const load = () => showViews(views, path, readOnly);
     const request = navigator.locks ? navigator.locks.request(`visit:${path}`, load) : load();
-    request.catch(() => { /* Leave the counter hidden when storage or the service is unavailable. */ });
+    request.catch(() => { /* Keep the previous count if the service is unavailable. */ });
   }
 
   document.querySelectorAll('.views').forEach(loadCounter);

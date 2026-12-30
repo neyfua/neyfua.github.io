@@ -48,6 +48,22 @@ function render(track) {
   panel.hidden = false;
 }
 
+// Carry only the latest playback state across same-tab navigations.
+function restorePlayback() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('spotify-now'));
+    if (saved && Date.now() - saved.at < 30000) render(saved.track);
+    else panel.hidden = true;
+  } catch { /* Live updates still work without session storage. */ }
+}
+
+function savePlayback(track) {
+  try {
+    if (panel.hidden) sessionStorage.removeItem('spotify-now');
+    else sessionStorage.setItem('spotify-now', JSON.stringify({ at: Date.now(), track }));
+  } catch { /* Storage is optional. */ }
+}
+
 let connection;
 async function watch() {
   connection = new AbortController();
@@ -62,12 +78,14 @@ async function watch() {
       const track = await response.json();
       if (signal.aborted) return;
       render(track);
+      savePlayback(track);
       url.searchParams.set('since', track.checked ?? 'idle');
     }
   } catch {
     if (signal.aborted) return;
     clearInterval(clock);
     panel.hidden = true;
+    savePlayback();
     poll = setTimeout(watch, 60000);
   }
 }
@@ -77,5 +95,9 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(poll);
   clearInterval(clock);
   if (!document.hidden) void watch();
+});
+restorePlayback();
+window.addEventListener('pageshow', event => {
+  if (event.persisted) restorePlayback();
 });
 if (!document.hidden) void watch();

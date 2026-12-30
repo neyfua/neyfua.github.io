@@ -86,10 +86,10 @@ async function page(path, title, description, body, script) {
   <title>${Bun.escapeHTML(title)} — neyfua</title>
   <link rel="stylesheet" href="${await asset('style.css')}">
   <link rel="icon" href="${await asset('icon.png')}" type="image/png">
-  <script defer src="${await asset('views.js')}"${script === 'write' ? ' data-read-only' : ''}></script>
+  <script defer blocking="render" src="${await asset('views.js')}"${script === 'write' ? ' data-read-only' : ''}></script>
+  ${endpoint ? `<script defer blocking="render" src="${await asset('presence.js')}" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
   ${path === '/' || path.startsWith('/blog/') ? `<script defer src="${await asset('pencil.js')}"></script>` : ''}
   ${script ? `<script defer src="${await asset(`${script}.js`)}"></script>` : ''}
-  ${endpoint ? `<script defer src="${await asset('presence.js')}" data-endpoint="${Bun.escapeHTML(endpoint)}"></script>` : ''}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
