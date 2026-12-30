@@ -42,8 +42,7 @@ Use a compact, read-only header widget after the view count across pages, not a 
 | State | Presentation |
 | --- | --- |
 | Playing | Album artwork, track title, artist, elapsed time and duration, progress bar, link to Spotify. Animate the equalizer only while playing and only if motion is allowed. |
-| Paused | Label as paused, freeze progress and stop animation. |
-| No active playback | “Not listening right now” without stale track details. |
+| Paused or no active playback | Hide the widget until playback starts or resumes. |
 | API unavailable | Hide the presence section; the rest of the site must work independently. |
 
 GitHub Pages is static. A separate Cloudflare Worker holds OAuth secrets, requests the owner’s [currently playing track](https://developer.spotify.com/personal/documentation/web-api/reference/get-the-users-currently-playing-track) with `user-read-currently-playing`, briefly caches results and returns only public display fields. Visitors do not sign in.

@@ -1,10 +1,9 @@
 const endpoint = document.currentScript.dataset.endpoint;
 const panel = document.querySelector('#presence');
 panel.innerHTML = `
-  <p class="idle">Not listening right now</p>
   <a class="track" rel="noreferrer">
     <img class="cover" alt="" width="64" height="64">
-    <div class="song"><span class="state"></span><strong></strong><span class="artist"></span></div>
+    <div class="song"><span class="state">Playing</span><strong></strong><span class="artist"></span></div>
     <div class="timeline">
       <progress aria-label="Song progress"></progress>
       <span class="elapsed"></span><span class="length"></span>
@@ -23,30 +22,24 @@ function time(ms) {
 
 function render(track) {
   clearInterval(clock);
-  panel.dataset.status = track.status;
-  const idle = track.status === 'idle';
-  link.hidden = idle;
-  panel.querySelector('.idle').hidden = !idle;
-  if (idle) {
-    panel.hidden = false;
+  if (track.status !== 'playing') {
+    panel.hidden = true;
     return;
   }
-  const playing = track.status === 'playing';
   link.href = `https://open.spotify.com/track/${encodeURIComponent(track.id)}`;
   cover.hidden = !track.cover;
   if (track.cover) cover.src = track.cover;
-  panel.querySelector('.state').textContent = playing ? 'Playing' : 'Paused';
   panel.querySelector('strong').textContent = track.title;
   panel.querySelector('.artist').textContent = track.artist;
   panel.querySelector('.length').textContent = time(track.duration);
   bar.max = track.duration;
   const tick = () => {
-    const delta = playing ? Math.max(0, Date.now() - track.checked) : 0;
+    const delta = Math.max(0, Date.now() - track.checked);
     bar.value = Math.min(track.duration, track.progress + delta);
     elapsed.textContent = time(bar.value);
   };
   tick();
-  if (playing) clock = setInterval(tick, 1000);
+  clock = setInterval(tick, 1000);
   panel.hidden = false;
 }
 
