@@ -68,18 +68,21 @@ function render(track, at = Date.now()) {
 function restorePlayback() {
   try {
     const saved = JSON.parse(sessionStorage.getItem('spotify-now'));
-    sessionStorage.removeItem('spotify-now');
     if (saved && Date.now() - saved.at < 30000) render(playback(saved.track), saved.at);
-    else panel.hidden = true;
+    else {
+      currentPlayback = null;
+      panel.hidden = true;
+      sessionStorage.removeItem('spotify-now');
+    }
   } catch { /* Live updates still work without session storage. */ }
 }
 
-window.addEventListener('pagehide', () => {
+function rememberPlayback() {
   try {
-    if (panel.hidden) sessionStorage.removeItem('spotify-now');
+    if (currentPlayback.track.status === 'idle') sessionStorage.removeItem('spotify-now');
     else sessionStorage.setItem('spotify-now', JSON.stringify(currentPlayback));
   } catch { /* Storage is optional. */ }
-});
+}
 
 let connection;
 async function watch() {
@@ -95,6 +98,7 @@ async function watch() {
       const track = playback(await response.json());
       if (signal.aborted) return;
       render(track);
+      rememberPlayback();
       url.searchParams.set('since', track.checked ?? 'idle');
     }
   } catch {
@@ -109,7 +113,10 @@ document.addEventListener('visibilitychange', () => {
   connection?.abort();
   clearTimeout(poll);
   clearInterval(clock);
-  if (!document.hidden) void watch();
+  if (!document.hidden) {
+    if (currentPlayback && !panel.hidden) render(currentPlayback.track, currentPlayback.at);
+    void watch();
+  }
 });
 restorePlayback();
 window.addEventListener('pageshow', event => {
