@@ -6,11 +6,10 @@ function initGallery() {
   let current = 0;
 
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const timing = { duration: 560, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'both' };
-  let finishSlide;
+  let finishFade;
 
-  function select(index, step) {
-    finishSlide?.();
+  function select(index) {
+    finishFade?.();
     const previous = current;
     clips[current].pause();
     clips[current].controls = false;
@@ -24,42 +23,34 @@ function initGallery() {
     play.hidden = false;
 
     if (previous === current || !motion.matches) return;
-    const edge = step > 0 ? 'inset(0 0 0 88%)' : 'inset(0 88% 0 0)';
     const outgoing = [clips[previous], descriptions[previous]];
     for (const element of outgoing) {
       element.inert = true;
       element.hidden = false;
     }
+    const timing = { duration: 210, delay: 80, easing: 'ease-out', fill: 'both' };
     const animations = [
-      clip.animate([
-        { clipPath: edge, translate: `${step * 12}%` },
-        { clipPath: 'inset(0)', translate: '0' },
-      ], timing),
-      clips[previous].animate([{ opacity: 1 }, { opacity: .55 }], timing),
-      descriptions[previous].animate([
-        { opacity: 1, translate: '0' },
-        { opacity: 0, translate: `${-step * 16}px` },
-      ], { duration: 200, easing: 'ease-in', fill: 'both' }),
-      descriptions[current].animate([
-        { opacity: 0, translate: `${step * 16}px` },
-        { opacity: 1, translate: '0' },
-      ], { delay: 200, duration: 360, easing: 'ease-out', fill: 'both' }),
+      clip.animate({ opacity: [0, 1] }, timing),
+      descriptions[current].animate({ opacity: [0, 1] }, timing),
+      ...outgoing.map(element => element.animate(
+        { opacity: [1, 0] }, { duration: 130, easing: 'ease-in', fill: 'both' },
+      )),
     ];
-    finishSlide = () => {
+    finishFade = () => {
       animations[0].onfinish = null;
       for (const animation of animations) animation.cancel();
       for (const element of outgoing) {
         element.hidden = true;
         element.inert = false;
       }
-      finishSlide = null;
+      finishFade = null;
     };
-    animations[0].onfinish = finishSlide;
+    animations[0].onfinish = finishFade;
   }
 
   switcher.querySelectorAll('button').forEach((button, i) => {
     const step = i === 0 ? -1 : 1;
-    button.onclick = () => select((current + step + clips.length) % clips.length, step);
+    button.onclick = () => select((current + step + clips.length) % clips.length);
   });
   switcher.hidden = clips.length < 2;
   new IntersectionObserver(([entry]) => {

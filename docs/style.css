@@ -93,7 +93,6 @@ nav svg { color: var(--accent); }
 .screen video[inert] { z-index: -1; }
 /* Reserve the tallest description so the arrows stay put between works. */
 .details article[hidden] { display: block; visibility: hidden; }
-.details [aria-live]:has([inert]) { overflow: clip; overflow-clip-margin: 18px; }
 video { display: block; }
 .play {
   position: absolute;
