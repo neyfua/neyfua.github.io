@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 
 const studies = new Map([
+  ['thunder-dragon', [
+      [66, 'First strike', 'The tiles lift at the edges. White light pours through the gaps, outlining each slab against the dark scales.'],
+      [186, 'The arch', 'The dragon bridges two pools of light. A fork of lightning cuts across its back and touches down between them.'],
+      [255, 'Flash', 'For a beat, violet gives way to lime green. Two bright loops wrap around a column so bright that the dragon disappears inside it.'],
+      [546, 'Low angle', 'The camera drops to the floor. A bolt bends over the player’s head, framed by vertical blue streaks and black tendrils.'],
+      [690, 'Next landing', 'The glowing head reaches the ground on the left while the tail still touches down on the right. The last crater fills the foreground.'],
+      [846, 'Afterglow', 'The column fades into the sky. One last spark crawls along the floor beneath a faint blue ring.'],
+  ]],
   ['origami', [
       [468, 'Pleats', 'Two rows of pointed folds open like a book. The narrow gap between them keeps the two halves distinct.'],
       [888, 'Screens', 'Black frames hold the paper upright around the figure. The lines on the ground trace the corners of the enclosure.'],
