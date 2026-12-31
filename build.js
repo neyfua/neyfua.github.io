@@ -250,7 +250,7 @@ await page('/about/', 'About', 'About neyfua, a Roblox visual effects artist.', 
 
 const homepage = (await Bun.file('home.html').text())
   .replace('{{visibility}}', works.length ? '' : ' hidden')
-  .replace('{{heading}}', editorHeading('<h1>VFX Artist<span>.</span></h1>', '/write/work/', 'Add featured work'))
+  .replace('{{heading}}', editorHeading('<h1>VFX Prompter<span>.</span></h1>', '/write/work/', 'Add featured work'))
   .replace('{{total}}', String(works.length).padStart(2, '0'))
   .replace('{{clips}}', () => works.map((work, index) => clip(work, index > 0)).join('\n'))
   .replace('{{descriptions}}', () => works.map((work, index) => `
